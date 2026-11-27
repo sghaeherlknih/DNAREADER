@@ -111,7 +111,14 @@ GROUPS = {
     "wielbark": "Goten (Wielbark-Kultur, Polen, 1. bis 4. Jh.)",
     "lombards": "Langobarden (Ungarn und Norditalien, 6. Jh.)",
     "ladoga": "Staraja Ladoga (Rus, um 1050)",
+    "slavs_east": "Slawen in Tschechien, der Slowakei, der Ukraine und Russland (8. bis 14. Jh.)",
     "slavs_balkan": "Slawen auf dem Balkan (9. bis 12. Jh.)",
+    "baltic": "Balten (Lettland, Litauen, Estland, Eisenzeit)",
+    "britain_ia": "Britannien in der Eisenzeit (Kelten)",
+    "hungary_latene": "Kelten in Ungarn (La-Tène-Kultur)",
+    "italic": "Etrusker und Latiner (Mittelitalien, Eisenzeit)",
+    "iberia": "Iberer und Keltiberer (Spanien, Eisenzeit)",
+    "balkan": "Balkan in der Eisenzeit (Kroatien bis Bulgarien)",
 }
 
 

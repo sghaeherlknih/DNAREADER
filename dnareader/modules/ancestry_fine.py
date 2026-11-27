@@ -17,7 +17,7 @@ import json
 import numpy as np
 
 from .. import config, impute, store
-from ..refdata import aadr
+from ..refdata import aadr, ebc
 from . import ancestry
 
 MIN_SNPS = 20_000
@@ -54,18 +54,25 @@ COUNTRIES = {
     "Jordan": "Jordanien", "Lebanon": "Libanon", "Libya": "Libyen", "Lithuania": "Litauen",
     "Malta": "Malta", "Moldova": "Moldau", "Montenegro": "Montenegro", "Morocco": "Marokko",
     "Norway": "Norwegen", "Poland": "Polen", "Romania": "Rumänien", "Russia": "Russland",
-    "Saudi Arabia": "Saudi-Arabien", "Serbia": "Serbien", "Spain": "Spanien", "Syria": "Syrien",
+    "Saudi Arabia": "Saudi-Arabien", "Serbia": "Serbien", "Slovakia": "Slowakei",
+    "Slovenia": "Slowenien", "Spain": "Spanien", "Sweden": "Schweden", "Switzerland": "Schweiz",
+    "Syria": "Syrien", "Austria": "Österreich", "Belgium": "Belgien", "Denmark": "Dänemark",
+    "Germany": "Deutschland", "Ireland": "Irland", "Latvia": "Lettland",
+    "Netherlands": "Niederlande", "Portugal": "Portugal",
+    "Bosnia-Herzegovina": "Bosnien und Herzegowina", "Bosnia and Herzegovina": "Bosnien und Herzegowina",
     "Tunisia": "Tunesien", "Turkey": "Türkei", "Ukraine": "Ukraine",
     "United Kingdom": "Vereinigtes Königreich", "USA": "USA", "Yemen": "Jemen",
 }
 REGIONS = {
     "Nordeuropa": ["Norway", "Iceland", "Finland", "Estonia", "Lithuania", "Latvia", "Sweden", "Denmark"],
     "West- und Mitteleuropa": ["United Kingdom", "Ireland", "France", "USA", "Germany", "Czechia",
-                               "Hungary", "Poland", "Austria", "Switzerland", "Netherlands", "Belgium"],
+                               "Hungary", "Poland", "Slovakia", "Austria", "Switzerland",
+                               "Netherlands", "Belgium"],
     "Osteuropa": ["Belarus", "Ukraine", "Russia", "Moldova"],
     "Südeuropa": ["Spain", "Portugal", "Italy", "Malta"],
     "Balkan und Griechenland": ["Croatia", "Serbia", "Montenegro", "North Macedonia", "Albania",
-                                "Greece", "Bulgaria", "Romania", "Bosnia and Herzegovina", "Cyprus"],
+                                "Greece", "Bulgaria", "Romania", "Bosnia and Herzegovina",
+                                "Bosnia-Herzegovina", "Slovenia", "Cyprus"],
     "Kaukasus und Anatolien": ["Turkey", "Georgia", "Armenia", "Azerbaijan"],
 }
 OTHER_REGION = "Naher Osten und Nordafrika"
@@ -116,7 +123,7 @@ _BY_GROUP = [
 ]
 _BY_COUNTRY = {
     "Balkan": ["Croatia", "Serbia", "Montenegro", "Bosnia-Herzegovina", "Bosnia and Herzegovina",
-               "North Macedonia", "Albania", "Bulgaria", "Romania", "Moldova"],
+               "North Macedonia", "Albania", "Bulgaria", "Romania", "Moldova", "Slovenia"],
     "Nordafrika": ["Morocco", "Algeria", "Tunisia", "Libya", "Egypt"],
     "Naher Osten": ["Israel", "Jordan", "Lebanon", "Syria", "Iraq", "Iran", "Saudi Arabia", "Yemen",
                     "Palestine"],
@@ -275,10 +282,11 @@ def location_estimate(coords: np.ndarray, user: np.ndarray, people: list[dict], 
     if len(names) <= LOCATION_NEIGHBOURS or not all(kinds[g][0] for g in nearest):
         return None
     members = [np.nonzero(groups == g)[0] for g in names]
+    country_of = {people[m[0]]["group"]: people[m[0]]["country"] for m in members}
     centroids = np.array([coords[m].mean(axis=0) for m in members])
     places = np.array([[np.mean([people[i]["lat"] for i in m]), np.mean([people[i]["lon"] for i in m])]
                        for m in members])
-    (lat, lon), _ = locate(user, centroids, places)
+    (lat, lon), weights = locate(user, centroids, places)
 
     rng = np.random.default_rng(seed)
     checks = []   # (wahre Breite, wahre Länge, Fehler in km)
@@ -296,6 +304,12 @@ def location_estimate(coords: np.ndarray, user: np.ndarray, people: list[dict], 
         "error_km": error, "checked": int(len(local) if len(local) >= LOCATION_MIN_CHECKS else len(checks)),
         "populations": [{"group": g, "lat": round(float(la), 2), "lon": round(float(lo), 2)}
                         for g, (la, lo) in zip(names, places)],
+        # zwischen diesen Bevölkerungen wurde der Ort gemittelt (Gewichte der Mischung)
+        "neighbours": [
+            {"group": names[k], "country": COUNTRIES.get(country_of[names[k]], country_of[names[k]]),
+             "share": round(float(weights[k]), 3), "lat": round(float(places[k][0]), 2),
+             "lon": round(float(places[k][1]), 2)}
+            for k in np.argsort(weights)[::-1] if weights[k] >= 0.05],
     }
 
 
@@ -419,10 +433,26 @@ def embed(con, exclude_samples=(), log=print) -> dict:
     Gibt entweder {'reason': ...} zurück oder Koordinaten, Personenliste und Kennzahlen."""
     if not aadr.available():
         return {"reason": "Die Human-Origins-Referenz ist nicht geladen."}
-    idx, own, place, n_imputed = user_genotypes(con)
-    # ausdünnen: SNPs sind nach Position sortiert, behalten wird je einer pro Fenster
-    keep = np.concatenate([[True], np.diff(place // THIN_BP) != 0]) if len(place) else np.array([], bool)
-    idx, own = idx[keep], own[keep]
+    # Die zusätzlichen Bevölkerungen stammen von Illumina-Chips; gerechnet wird dann nur auf
+    # den Stellen, die beide Chips haben (siehe refdata/ebc.py).
+    extra = ebc.load() if ebc.available() else None
+    all_idx, all_own, place, n_imputed = user_genotypes(con)
+
+    def thin(chosen):
+        """Je ein SNP pro Fenster; die SNPs sind nach Position sortiert."""
+        at = place[chosen]
+        keep = np.concatenate([[True], np.diff(at // THIN_BP) != 0]) if len(at) else np.array([], bool)
+        return all_idx[chosen][keep], all_own[chosen][keep]
+
+    idx, own = np.array([], np.int64), np.array([], np.int8)
+    if extra is not None:
+        idx, own = thin(np.isin(all_idx, extra[1]["ho_index"]))
+        if len(idx) < MIN_SNPS:
+            # Ohne Imputation hat ein Chip zu wenige der Stellen, die beide Chips teilen.
+            # Dann lieber alle Human-Origins-Stellen und die zusätzlichen Gruppen weglassen.
+            extra = None
+    if extra is None:
+        idx, own = thin(np.ones(len(all_idx), bool))
     if len(idx) < MIN_SNPS:
         return {"reason": f"Nur {len(idx)} gemeinsame SNPs mit der Human-Origins-Referenz."}
 
@@ -431,6 +461,10 @@ def embed(con, exclude_samples=(), log=print) -> dict:
     people = [p for p in meta["people"] if p["id"].split(".")[0] not in excluded]
     rows = np.array([i for i, p in enumerate(meta["people"]) if p["id"].split(".")[0] not in excluded])
     genotypes = aadr.decode(packed[rows], idx).T  # SNPs x Personen
+    if extra is not None:
+        column = {snp: i for i, snp in enumerate(extra[1]["ho_index"])}
+        genotypes = np.hstack([genotypes, extra[0][:, [column[s] for s in idx]].T])
+        people = people + extra[1]["people"]
     # SNPs mit vielen Lücken oder ohne Variation in der Referenz verwerfen
     missing = (genotypes < 0).mean(axis=1)
     filled = np.where(genotypes < 0, 0, genotypes)

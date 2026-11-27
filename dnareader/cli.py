@@ -130,7 +130,7 @@ def fetch_reference():
 
     Voraussetzung für Abstammung und Risikoscores. Es werden nur öffentliche Referenzdaten
     heruntergeladen; DNA-Daten verlassen den Rechner nicht."""
-    from .refdata import aadr, hla, imputation, kgp, pharmcat
+    from .refdata import aadr, ebc, hla, imputation, kgp, pharmcat
 
     kgp.fetch(log=typer.echo)
     typer.echo("Werkzeuge für die Imputation (Beagle, Java-Laufzeit, genetische Karte)")
@@ -141,6 +141,8 @@ def fetch_reference():
     hla.fetch(log=typer.echo)
     typer.echo("Referenzen für die feinere, die tiefe und die historische Abstammung (Teilabrufe, zusammen rund 1 GB)")
     aadr.fetch(log=typer.echo)
+    typer.echo("Weitere heutige Bevölkerungen Europas (Estonian Biocentre, rund 60 MB)")
+    ebc.fetch(log=typer.echo)
     typer.echo("Referenzpanel bereit. Weiter mit: dnareader build-reference")
 
 

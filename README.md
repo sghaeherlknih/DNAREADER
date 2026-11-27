@@ -23,7 +23,7 @@ cd DNAREADER
 ```
 
 - `einrichten.cmd` legt die Python-Umgebung an, installiert das Programm und lädt alle
-  öffentlichen Referenzdaten (rund 5,5 GB Download, danach rund 9 GB auf der Platte, mit einer
+  öffentlichen Referenzdaten (rund 5,6 GB Download, danach rund 9 GB auf der Platte, mit einer
   Auswertung rund 11 GB; je nach Leitung 30 bis 90 Minuten). Es lässt sich jederzeit erneut starten: Vorhandenes bleibt,
   Fehlendes wird nachgeholt.
 - `auswerten.cmd` liest die Rohdatei ein, rechnet alle Auswertungen (20 bis 60 Minuten) und
@@ -104,7 +104,7 @@ durchrechnen, ohne die eigene Auswertung anzufassen.
 | HLA-Typen | Trägerstatus für B27, B\*57:01, A\*31:01, B\*15:02, B\*58:01 und die Zöliakie-Typen, aus den SNPs der Region vorhergesagt, mit gemessener Treffsicherheit | HLA-Typen der 1000-Genomes-Personen |
 | Blutgruppe | AB0-Blutgruppe, aus den SNPs um das Gen vorhergesagt | 1000 Genomes (Deletion rs8176719 und rs8176746 als Lernbasis) |
 | Abstammung | Mischungsanteile der Weltregionen mit Unsicherheit, genetische Karte (weltweit und innerhalb der Region) | 1000 Genomes Phase 3 |
-| Abstammung (fein) | Schwerpunkt der Herkunft auf der Europakarte mit gemessener Abweichung; Herkunftsregionen in Prozent (18 Regionen, 7 Großräume) mit an Referenzpersonen gemessener Treffsicherheit, nächste Populationen, sparsames Mischungsmodell | Human Origins (AADR), 117 Populationen |
+| Abstammung (fein) | Herkunftsaussage, Schwerpunkt der Herkunft auf der Europakarte mit gemessener Abweichung, Herkunftsregionen in Prozent mit an Referenzpersonen gemessener Treffsicherheit, nächste Bevölkerungen | Human Origins (AADR) und Estonian Biocentre, zusammen 136 Bevölkerungen |
 | Abstammung (historisch) | Anteile von Nordgermanen, Mitteleuropa der Eisenzeit (Kelten), Slawen und römischem Mittelmeerraum, mit Spanne und Vergleich mit historischen Stämmen und heutigen Bevölkerungen; siehe unten | Allen Ancient DNA Resource (Skelettfunde von der Eisenzeit bis ins Mittelalter), Verfahren qpAdm |
 | Abstammung (tief) | Anteile der vorgeschichtlichen Gruppen, aus denen heutige Europäer hervorgingen, mit Spanne und Vergleich mit heutigen Bevölkerungen; siehe unten | Allen Ancient DNA Resource (Skelettfunde), Verfahren qpAdm |
 | Elternlinien | Y-Haplogruppe (yhaplo), homozygote Abschnitte | ISOGG-Baum, eigene Genotypen |
@@ -134,7 +134,15 @@ Herzerkrankungen bleiben verdeckt, bis das Thema im Dashboard bewusst aufgedeckt
 Schranke sitzt im Server: Vorher liefert die API diese Befunde gar nicht aus. Die Zuordnung
 steht in `knowledge/sensitive.yaml`; nach Änderungen dort `fetch-data` erneut ausführen.
 
-### Schwerpunkt der Herkunft
+### So wird gerechnet
+
+Die Abstammungsseite hat eine zweite Ansicht, die zeigt, wie die Zahlen zustande kommen: was
+der Chip gemessen hat, was die Imputation ergänzt, mit wie vielen heutigen Menschen und
+Skelettfunden verglichen wird, welches Verfahren welche Frage beantwortet, ein Zeitstrahl
+der Vergleichsdaten von der Eiszeit bis heute und die gemessene Treffsicherheit. Die
+Zählungen stammen aus den geladenen Referenzen (`dnareader/modules/ancestry_method.py`).
+
+### Herkunft und Schwerpunkt
 
 Innerhalb Europas spiegelt die Lage auf der genetischen Karte die Geografie. Die eigene Lage
 wird deshalb als Mischung der zehn nächsten Bevölkerungen beschrieben und der Ort mit
@@ -143,10 +151,31 @@ Aufteilung auf die fünf europäischen Populationen des 1000-Genomes-Panels, die
 Mitteleuropäer in die Irre führt (rechnerisch ein Drittel Toskaner und Iberer); sie steht
 jetzt eingeklappt bei den Weltregionen.
 
-Geprüft mit je einer ganz herausgenommenen Bevölkerung – so, wie ein Deutscher dasteht, für
-den es keine eigene Referenz gibt: mittlere Abweichung rund 300 km, für Bevölkerungen mit
-Nachbarn auf allen Seiten 280 bis 310 km. Die Abweichung, die das Dashboard nennt, stammt
-aus den Prüfpersonen im Umkreis von 1.000 km um den eigenen Schwerpunkt.
+Für Mitteleuropa fehlten im Human-Origins-Datensatz die Nachbarn: kein Deutschland,
+Österreich, Dänemark, keine Niederlande und Schweiz, nur ein einziger Pole, keine Schweden,
+Slowaken, Slowenen. Dazugekommen sind deshalb 184 Personen aus 19 Bevölkerungen aus dem
+freien Archiv des Estonian Biocentre (`dnareader/refdata/ebc.py`). Weil deren Illumina-Chips
+mit dem Affymetrix-Chip von Human Origins nur rund 35.000 Stellen teilen, rechnet die feinere
+Abstammung auf diesen Stellen. Das kostet nichts: Mit je einer ganz weggelassenen Bevölkerung
+gemessen, liegt die Ortsschätzung bei 317 km mittlerer Abweichung statt 341 km mit dem vollen
+Human-Origins-Satz allein (vorher, ohne die SNP-Beschränkung: 412 km).
+
+**Welche Aussage das Tool über die Herkunft macht** (`dnareader/modules/ancestry_origin.py`),
+ist an Personen gemessen, deren Land einmal ganz aus dem Vergleich genommen wurde – die Lage,
+in der Deutschland dauerhaft ist. Bei 317 Personen aus 18 Ländern:
+
+- Das **Land** des Schwerpunkts traf nur in 6 % genau zu (53 % Nachbarland, 34 % ferner). Ein
+  Land ist kleiner als die Unsicherheit von rund 320 km. Ein Land wird deshalb nur dann als
+  Herkunft genannt, wenn eine Vergleichsbevölkerung so nah liegt wie ihre eigenen Mitglieder;
+  sonst nennt das Ergebnis die Nachbarn, zwischen denen die Probe liegt.
+- Der **Großraum** traf in 80 % zu.
+- Der **Schwerpunkt als Ort** liegt im Median rund 320 km vom wahren Ort entfernt; die
+  Abweichung, die das Dashboard nennt, stammt aus den Prüfpersonen im Umkreis von 1.000 km.
+
+Für Deutschland gibt es keine frei verfügbaren Vergleichsdaten: Die einzigen 13 öffentlich
+zugänglichen Personen, die „German“ heißen, haben keinen dokumentierten Beprobungsort und
+liegen genetisch von Polen bis Frankreich auseinander; sie sind nicht verwendet. Große
+deutsche Kohorten (NAKO, SOEP-G) geben Genotypen nur auf Forschungsantrag heraus.
 
 ### Historische Abstammung
 
@@ -262,3 +291,4 @@ nicht im Repository. Jedes hat eigene Nutzungsbedingungen:
 | ClinVar, GWAS Catalog, PGS Catalog | Datenbanken | NCBI, EBI |
 | Allen Ancient DNA Resource | Abstammungsreferenzen | Harvard Dataverse (CC0) |
 | Natural Earth | Ländergrenzen der Europakarte (liegen vereinfacht in `web/europe.json`) | naturalearthdata.com (gemeinfrei) |
+| Estonian Biocentre | heutige Bevölkerungen Europas (Polen, Schweden, Slowaken, Slowenen und weitere) | evolbio.ut.ee, „free data for academic research“ mit Bitte um Zitat: Kushniarevich et al. 2015 (PLoS ONE 10:e0135820), Behar et al. 2013 (Human Biology 85:859) |

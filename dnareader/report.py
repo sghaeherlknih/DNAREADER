@@ -9,6 +9,7 @@ from datetime import datetime
 from html import escape
 
 from . import analysis, store
+from .modules import ancestry_origin
 from .findings import CONFIDENCE
 
 SECTIONS = [("gesundheit", "Gesundheit"), ("pharma", "Medikamente"), ("merkmale", "Merkmale")]
@@ -78,6 +79,24 @@ def _ancestry(con, source) -> str:
             f"{s['name']} {s['share'] * 100:.1f} % (± {s['se'] * 100:.1f})".replace(".", ",")
             for s in r["superpopulations"] if s["share"] >= 0.001)) + "</p>")
     fine = store.get_meta(con, "ancestry_fine")
+    historic = store.get_meta(con, "ancestry_historic")
+    origin = ancestry_origin.summary(
+        fine["result"] if fine and fine["source"] == source else None,
+        historic["result"] if historic and historic["source"] == source else None)
+    if origin:
+        if origin["kind"] == "direkt":
+            herkunft = (f"{origin['country']} – die Vergleichsgruppe "
+                        f"{origin['closest']['group'].replace('_', ' ')} liegt so nah wie ihre eigenen Mitglieder")
+        elif origin["kind"] == "dazwischen" and origin["between"]:
+            herkunft = ("Raum zwischen " + ", ".join(origin["between"])
+                        + (f"; Schwerpunkt in {origin['centre_country']}" if origin["centre_country"] else "")
+                        + " – ein einzelnes Land lässt sich daraus nicht ableiten")
+        else:
+            herkunft = f"Großraum: {origin['region']['name']}" if origin["region"] else ""
+        if herkunft:
+            out.append(_p(f"Herkunft: {herkunft} (Schwerpunkt auf rund {origin['error_km']:.0f} km genau)."
+                          + (" Historisch am nächsten: " + ", ".join(r["name"] for r in origin["roots"]) + "."
+                             if origin["roots"] else "")))
     if fine and fine["source"] == source and fine["result"].get("available"):
         out.append("<p>Genetisch nächste Populationen (Human Origins): " + escape(", ".join(
             f"{p['group'].replace('_', ' ')} ({p['country']})" for p in fine["result"]["nearest"][:6])) + "</p>")

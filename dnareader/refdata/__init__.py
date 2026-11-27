@@ -104,6 +104,7 @@ def _download(url: str, target: Path, log) -> Path:
                 log(f"  {target.name}: {size}")
                 next_report += 50 << 20
     part.replace(target)
+    validator.unlink(missing_ok=True)   # gehört nur zu einer unvollständigen .part-Datei
     return target
 
 

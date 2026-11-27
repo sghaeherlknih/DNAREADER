@@ -13,7 +13,8 @@ from .. import analysis, config, explain, panel, report, store
 from ..findings import CONFIDENCE
 from ..io import rawdata
 from ..io.rawdata import ParseError
-from ..modules import ancestry, clinvar, explorer, gwas, kinship, measurements, pharmcat, rules
+from ..modules import (ancestry, ancestry_method, ancestry_origin, clinvar, explorer, gwas, kinship,
+                       measurements, pharmcat, rules)
 from ..refdata import kgp
 
 
@@ -182,16 +183,21 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             fine = store.get_meta(con, "ancestry_fine")
             deep = store.get_meta(con, "ancestry_deep")
             historic = store.get_meta(con, "ancestry_historic")
+            method = ancestry_method.facts(con)
+            fine_result = fine["result"] if fine and fine["source"] == source else None
+            historic_result = historic["result"] if historic and historic["source"] == source else None
             lineage = store.get_meta(con, "lineage")
         return {
             "deep": deep["result"] if deep and deep["source"] == source else None,
-            "historic": historic["result"] if historic and historic["source"] == source else None,
+            "historic": historic_result,
+            "method": method,
+            "origin": ancestry_origin.summary(fine_result, historic_result),
             "lineage": lineage if lineage and lineage["source"] == source else None,
             "panel_available": kgp.available(),
             "running": ancestry_job["running"],
             "error": ancestry_job["error"],
             "result": stored["result"] if stored and stored["source"] == source else None,
-            "fine": fine["result"] if fine and fine["source"] == source else None,
+            "fine": fine_result,
         }
 
     @app.post("/api/ancestry/compute")
