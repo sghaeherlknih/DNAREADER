@@ -1,0 +1,215 @@
+# Belastende Themen: Befunde bleiben verdeckt, bis das Thema bewusst aufgedeckt wird.
+# `genes` und `keywords` (englisch, wie in ClinVar und im GWAS Catalog) steuern, welche
+# Datenbank-Treffer ebenfalls hinter die Schranke fallen. Die Zuordnung wird beim Import der
+# Referenzdaten festgeschrieben: nach Änderungen `dnareader fetch-data` erneut ausführen.
+topics:
+  - id: alzheimer
+    title: Alzheimer-Risiko
+    intro: >-
+      Hier geht es um Varianten (vor allem APOE), die das Risiko für eine Alzheimer-Demenz im
+      Alter deutlich verschieben können. Es gibt bislang keine vorbeugende Behandlung, die an
+      den Befund geknüpft ist. Das Ergebnis betrifft auch Eltern, Geschwister und Kinder.
+      Manche Menschen möchten es wissen, andere bewusst nicht – beides ist in Ordnung.
+    genes: [APOE, APP, PSEN1, PSEN2]
+    keywords: [alzheimer, dementia]
+  - id: parkinson
+    title: Parkinson-Risiko
+    intro: >-
+      Geprüft werden Varianten in LRRK2 und GBA, die das Parkinson-Risiko erhöhen. Die meisten
+      Träger erkranken nie, und eine vorbeugende Behandlung gibt es nicht. Das Ergebnis
+      betrifft auch Verwandte.
+    genes: [LRRK2, GBA, GBA1, SNCA, PRKN, PINK1, PARK7, VPS35]
+    keywords: [parkinson]
+  - id: krebs
+    title: Erbliche Krebsveranlagung
+    intro: >-
+      Geprüft werden einzelne Varianten in Genen wie BRCA1, BRCA2 und CHEK2. Ein Treffer kann
+      ein stark erhöhtes Krebsrisiko bedeuten, für das es wirksame Früherkennung und Vorsorge
+      gibt – er muss aber zwingend klinisch bestätigt werden. Ein unauffälliges Ergebnis
+      bedeutet fast nichts, weil der Chip nur einen winzigen Teil der bekannten Varianten misst.
+      Das Ergebnis betrifft auch Verwandte.
+    genes: [BRCA1, BRCA2, PALB2, TP53, CHEK2, ATM, MLH1, MSH2, MSH6, PMS2, EPCAM, APC,
+            MUTYH, CDH1, PTEN, STK11, RET, VHL, MEN1, RB1, NF1, NF2, BARD1, BRIP1, RAD51C,
+            RAD51D, CDKN2A, CDK4, SDHA, SDHB, SDHC, SDHD, SDHAF2, BMPR1A, SMAD4, TSC1, TSC2,
+            WT1, NBN, FH, FLCN, POLE, POLD1, MAX, TMEM127, BAP1, DICER1, PTCH1, SUFU,
+            HOXB13, NTHL1, MSH3, GREM1, AXIN2, MET, CDC73]
+    keywords: [cancer, carcinoma, melanoma, lymphoma, leukemia, glioma, glioblastoma,
+               neoplasm, tumor, sarcoma, myeloma, lynch syndrome, polyposis, li-fraumeni]
+    # ClinVar listet bei vielen Varianten auch zufällige Tumorbefunde; dort zählen nur
+    # Begriffe für erbliche Veranlagung.
+    clinvar_keywords: [hereditary cancer, cancer-predisposing, familial cancer,
+                       breast-ovarian cancer, hereditary breast, lynch syndrome, polyposis,
+                       li-fraumeni, paraganglioma, retinoblastoma, neurofibromatosis,
+                       multiple endocrine neoplasia]
+  - id: neuro
+    title: Weitere neurodegenerative Erkrankungen
+    intro: >-
+      Varianten in Genen für seltene, meist nicht heilbare Erkrankungen des Nervensystems
+      (z. B. ALS, frontotemporale Demenz, Prionerkrankungen). Die Huntington-Krankheit lässt
+      sich aus Chip-Daten grundsätzlich nicht ablesen. Treffer sind selten und müssten
+      klinisch bestätigt werden.
+    genes: [HTT, SOD1, C9orf72, TARDBP, FUS, MAPT, GRN, PRNP, ATXN1, ATXN2, ATXN3, NOTCH3]
+    keywords: [amyotrophic lateral, huntington, frontotemporal, prion disease, creutzfeldt,
+               spinocerebellar ataxia]
+  - id: herz
+    title: Erbliche Herzerkrankungen
+    intro: >-
+      Varianten in Genen für Herzmuskelerkrankungen und Herzrhythmusstörungen, die mit
+      plötzlichem Herztod einhergehen können. Für viele gibt es wirksame Vorsorge; jeder
+      Treffer muss klinisch bestätigt werden. Das Ergebnis betrifft auch Verwandte.
+    genes: [MYBPC3, MYH7, TNNT2, TNNI3, TPM1, MYL2, MYL3, ACTC1, LMNA, TTN, DSP, PKP2, DSG2,
+            DSC2, TMEM43, KCNQ1, KCNH2, SCN5A, RYR2, TTR, FBN1, TGFBR1, TGFBR2, ACTA2, MYH11,
+            COL3A1, FLNC, BAG3, RBM20, DES, PLN]
+    keywords: [cardiomyopathy, long qt, brugada, sudden cardiac, arrhythmogenic,
+               aortic aneurysm, marfan]
+
+# Allele auf dem Plus-Strang von GRCh37.
+rules:
+  - id: apoe
+    title: APOE-Genotyp (Alzheimer)
+    category: gesundheit
+    gene: APOE
+    confidence: A
+    sensitive_topic: alzheimer
+    variants:
+      - {rsid: rs429358, ref: T, alt: C}
+      - {rsid: rs7412, ref: C, alt: T}
+    implausible: ["1/2", "2/1", "2/2"]
+    outcomes:
+      "0/0":
+        level: normal
+        summary: ε3/ε3 – der häufigste Genotyp, durchschnittliches Risiko.
+        detail: Etwa 60 % der Europäer. Das Alzheimer-Risiko entspricht dem Bevölkerungsdurchschnitt.
+        risk:
+          - {label: "Alzheimer bis 85 Jahre", value: "etwa 10–15 %"}
+      "1/0":
+        level: erhoeht
+        summary: ε3/ε4 – eine Kopie von ε4, erhöhtes Risiko.
+        detail: Etwa 20–25 % der Europäer. Die Mehrheit der Träger erkrankt bis 85 nicht. Bewegung, Blutdruck- und Diabeteskontrolle sowie Nichtrauchen senken das Demenzrisiko unabhängig vom Genotyp.
+        risk:
+          - {label: "Alzheimer bis 85 Jahre, Männer", value: "etwa 23 %"}
+          - {label: "Alzheimer bis 85 Jahre, Frauen", value: "etwa 30 %"}
+      "2/0":
+        level: hoch
+        summary: ε4/ε4 – zwei Kopien von ε4, stark erhöhtes Risiko.
+        detail: Etwa 2 % der Europäer. Das Risiko ist deutlich erhöht und der Beginn im Mittel früher, aber auch mit diesem Genotyp bleibt ein erheblicher Teil bis ins hohe Alter gesund. Eine humangenetische Beratung kann beim Einordnen helfen.
+        risk:
+          - {label: "Alzheimer bis 85 Jahre, Männer", value: "etwa 51 %"}
+          - {label: "Alzheimer bis 85 Jahre, Frauen", value: "etwa 60 %"}
+      "0/1":
+        level: normal
+        summary: ε2/ε3 – eine Kopie von ε2, eher vermindertes Risiko.
+        detail: ε2 wirkt gegenüber ε3 schützend; das Alzheimer-Risiko liegt unter dem Durchschnitt.
+      "0/2":
+        level: normal
+        summary: ε2/ε2 – zwei Kopien von ε2, vermindertes Alzheimer-Risiko.
+        detail: Seltener Genotyp mit dem niedrigsten Alzheimer-Risiko. Er kann bei zusätzlichen Auslösern eine Fettstoffwechselstörung (Typ-III-Hyperlipoproteinämie) begünstigen; ein Lipidprofil ist sinnvoll.
+      "1/1":
+        level: info
+        summary: ε2/ε4 – je eine Kopie, leicht erhöhtes Risiko.
+        detail: Der schützende Effekt von ε2 und der Risikoeffekt von ε4 heben sich teilweise auf; das Risiko liegt etwas über dem Durchschnitt.
+    notes:
+      - Die Risikoangaben stammen aus europäischen Kohorten und beschreiben Gruppen, nicht den Einzelfall.
+    sources:
+      - {label: "Genin et al. 2011, Mol Psychiatry", url: "https://pubmed.ncbi.nlm.nih.gov/21556001/"}
+
+  - id: lrrk2_g2019s
+    title: LRRK2 G2019S (Parkinson)
+    category: gesundheit
+    gene: LRRK2
+    confidence: A
+    sensitive_topic: parkinson
+    rare: true
+    variants: [{rsid: rs34637584, name: G2019S, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: normal
+        summary: G2019S nicht gefunden.
+        detail: Die häufigste bekannte Einzelursache für erblichen Parkinson liegt nicht vor. Andere Ursachen sind damit nicht ausgeschlossen.
+      "*":
+        level: hoch
+        summary: G2019S gefunden – erhöhtes Parkinson-Risiko.
+        detail: Die Variante ist in Europa selten (häufiger bei aschkenasisch-jüdischer und nordafrikanischer Herkunft). Die Mehrheit der Träger erkrankt nicht.
+        risk:
+          - {label: "Parkinson bis 80 Jahre", value: "etwa 25–40 % (Bevölkerung: rund 2 %)"}
+    sources:
+      - {label: "Lee et al. 2017, Mov Disord", url: "https://pubmed.ncbi.nlm.nih.gov/28639421/"}
+
+  - id: gba_n370s
+    title: GBA N370S (Parkinson, Morbus Gaucher)
+    category: gesundheit
+    gene: GBA
+    confidence: A
+    sensitive_topic: parkinson
+    rare: true
+    variants: [{rsid: rs76763715, name: N370S, ref: T, alt: C}]
+    outcomes:
+      "0":
+        level: normal
+        summary: N370S nicht gefunden.
+        detail: Die häufigste GBA-Variante liegt nicht vor. Andere GBA-Varianten werden hier nicht geprüft.
+      "1":
+        level: erhoeht
+        summary: N370S heterozygot – mäßig erhöhtes Parkinson-Risiko, Anlageträger für Morbus Gaucher.
+        detail: Das Parkinson-Risiko ist etwa auf das 3- bis 5-Fache erhöht; die große Mehrheit der Träger erkrankt nicht. Für die Familienplanung relevant (Morbus Gaucher wird rezessiv vererbt).
+        risk:
+          - {label: "Parkinson bis 80 Jahre", value: "etwa 5–10 % (Bevölkerung: rund 2 %)"}
+      "2":
+        level: hoch
+        summary: N370S homozygot – entspricht Morbus Gaucher Typ 1.
+        detail: Häufig mild und spät erkannt; die Erkrankung ist behandelbar. Ärztlich abklären lassen.
+    sources:
+      - {label: "Sidransky et al. 2009, N Engl J Med", url: "https://pubmed.ncbi.nlm.nih.gov/19846850/"}
+
+  - id: brca_founder
+    title: BRCA1/BRCA2 – drei Gründermutationen
+    category: gesundheit
+    gene: BRCA1/BRCA2
+    confidence: A
+    sensitive_topic: krebs
+    kind: panel
+    rare: true
+    variants:
+      - {rsid: rs80357914, name: "BRCA1 185delAG", ref: I, alt: D}
+      - {rsid: rs80357906, name: "BRCA1 5382insC", ref: D, alt: I}
+      - {rsid: rs80359550, name: "BRCA2 6174delT", ref: I, alt: D}
+    panel:
+      none:
+        level: normal
+        summary: Keine der drei geprüften Gründermutationen gefunden.
+        detail: Das sagt fast nichts über das tatsächliche Risiko – es sind Tausende krankheitsverursachende BRCA-Varianten bekannt, und diese drei sind außerhalb aschkenasisch-jüdischer Herkunft selten. Bei familiärer Häufung von Brust-, Eierstock-, Prostata- oder Bauchspeicheldrüsenkrebs ist eine humangenetische Beratung der richtige Weg.
+      one:
+        level: hoch
+        summary: Eine BRCA-Gründermutation gefunden.
+        detail: Bestätigt sich der Befund klinisch, bestehen stark erhöhte Risiken für Brust- und Eierstockkrebs (bei Männern für Brust- und Prostatakrebs). Dafür gibt es wirksame intensivierte Früherkennung und Vorsorge. Bitte zeitnah humangenetisch beraten lassen.
+        risk:
+          - {label: "Brustkrebs bis 80 Jahre (Frauen)", value: "etwa 70 %"}
+          - {label: "Eierstockkrebs bis 80 Jahre", value: "BRCA1 etwa 44 %, BRCA2 etwa 17 %"}
+      many:
+        level: hoch
+        summary: Mehrere BRCA-Gründermutationen angezeigt.
+        detail: Das ist biologisch sehr unwahrscheinlich und spricht für einen Messfehler. Humangenetisch abklären lassen.
+    sources:
+      - {label: "Kuchenbaecker et al. 2017, JAMA", url: "https://pubmed.ncbi.nlm.nih.gov/28632866/"}
+
+  - id: chek2_1100delc
+    title: CHEK2 1100delC
+    category: gesundheit
+    gene: CHEK2
+    confidence: A
+    sensitive_topic: krebs
+    rare: true
+    variants: [{rsid: rs555607708, name: 1100delC, ref: I, alt: D}]
+    outcomes:
+      "0":
+        level: normal
+        summary: 1100delC nicht gefunden.
+        detail: Andere CHEK2-Varianten werden hier nicht geprüft.
+      "*":
+        level: erhoeht
+        summary: CHEK2 1100delC gefunden – mäßig erhöhtes Brustkrebsrisiko.
+        detail: Das Brustkrebsrisiko ist etwa 2- bis 3-fach erhöht; auch das Risiko für Darm- und Prostatakrebs ist leicht erhöht. Bei Bestätigung kommt eine intensivierte Früherkennung in Frage.
+        risk:
+          - {label: "Brustkrebs bis 80 Jahre (Frauen)", value: "etwa 20–30 % (Bevölkerung: rund 12 %)"}
+    sources:
+      - {label: "Weischer et al. 2008, J Clin Oncol", url: "https://pubmed.ncbi.nlm.nih.gov/18172190/"}

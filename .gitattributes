@@ -1,0 +1,13 @@
+# Skripte für Windows behalten ihre Zeilenenden; alles andere bleibt, wie es eingecheckt ist.
+* text=auto
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.py text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.toml text eol=lf

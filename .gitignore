@@ -1,0 +1,28 @@
+# Ins Repository kommt nur, was das Tool zum Laufen braucht. Deshalb ist zunächst ALLES
+# ausgeschlossen und nur das Programm ausdrücklich zugelassen. Rohdaten, Ergebnisse und
+# Referenzdaten (data/), aber auch eine versehentlich in den Ordner gelegte Rohdatei
+# (genome_*.txt, AncestryDNA.txt, *.csv, *.zip, *.gz, *.vcf ...) landen so nie im Repository.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/pyproject.toml
+!/einrichten.cmd
+!/einrichten.ps1
+!/auswerten.cmd
+!/auswerten.ps1
+!/dnareader/
+!/web/
+
+# auch innerhalb des Programms keine Daten
+*.csv
+*.tsv
+*.zip
+*.gz
+*.vcf
+*.duckdb
+*.duckdb.wal
+*.npy
+*.log
+__pycache__/
+*.egg-info/

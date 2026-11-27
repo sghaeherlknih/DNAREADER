@@ -1,0 +1,518 @@
+# Merkmale. Allele stehen auf dem Plus-Strang von GRCh37 (wie in der MyHeritage-Datei).
+# `alt` ist jeweils das gezählte Effekt-Allel; outcomes sind nach dessen Anzahl verschlüsselt.
+rules:
+  - id: lactase
+    title: Laktoseverträglichkeit im Erwachsenenalter
+    category: merkmale
+    gene: MCM6/LCT
+    confidence: A
+    variants: [{rsid: rs4988235, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: info
+        summary: Wahrscheinlich laktoseintolerant (Laktase-Nichtpersistenz).
+        detail: Ohne das A-Allel wird die Laktase-Produktion nach der Kindheit meist heruntergefahren. Bei Europäern sagt dieser Genotyp eine primäre Laktoseintoleranz recht zuverlässig voraus; wie stark Beschwerden ausfallen, ist individuell.
+      "*":
+        level: normal
+        summary: Laktase bleibt aktiv – Milchzucker wird voraussichtlich vertragen.
+        detail: Mindestens ein A-Allel hält die Laktase-Produktion im Erwachsenenalter aufrecht (europäische Persistenz-Variante −13910 C>T).
+    sources:
+      - {label: "Enattah et al. 2002, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/11788828/"}
+
+  - id: caffeine
+    title: Koffeinabbau
+    category: merkmale
+    gene: CYP1A2
+    confidence: C
+    variants: [{rsid: rs762551, ref: C, alt: A}]
+    outcomes:
+      "2":
+        level: normal
+        summary: Schneller Koffeinabbau.
+        detail: Der Genotyp AA (CYP1A2*1F) geht mit stärker induzierbarer Enzymaktivität einher; Koffein wird im Mittel rascher abgebaut.
+      "*":
+        level: info
+        summary: Langsamerer Koffeinabbau.
+        detail: Mit mindestens einem C-Allel wird Koffein im Mittel langsamer abgebaut; die Wirkung hält tendenziell länger an. Der Effekt ist moderat und hängt z. B. vom Rauchen ab.
+    sources:
+      - {label: "Cornelis et al. 2006, JAMA", url: "https://pubmed.ncbi.nlm.nih.gov/16522833/"}
+
+  - id: alcohol_flush
+    title: Alkohol-Flush (ALDH2)
+    category: merkmale
+    gene: ALDH2
+    confidence: A
+    variants: [{rsid: rs671, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Kein Alkohol-Flush durch ALDH2.
+        detail: Die ALDH2-Variante, die Acetaldehyd anstaut (häufig in Ostasien), liegt nicht vor.
+      "1":
+        level: erhoeht
+        summary: Alkohol-Flush wahrscheinlich (ein A-Allel).
+        detail: Stark verminderte ALDH2-Aktivität. Acetaldehyd staut sich an – Gesichtsrötung, Herzklopfen, Übelkeit. Bei regelmäßigem Alkoholkonsum ist das Risiko für Speiseröhrenkrebs deutlich erhöht.
+      "2":
+        level: erhoeht
+        summary: Ausgeprägter Alkohol-Flush (zwei A-Allele).
+        detail: Praktisch keine ALDH2-Aktivität; Alkohol wird sehr schlecht vertragen.
+    sources:
+      - {label: "Brooks et al. 2009, PLoS Med", url: "https://pubmed.ncbi.nlm.nih.gov/19320537/"}
+
+  - id: adh1b
+    title: Alkoholabbau (ADH1B)
+    category: merkmale
+    gene: ADH1B
+    confidence: B
+    variants: [{rsid: rs1229984, ref: C, alt: T}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Übliche ADH1B-Aktivität.
+        detail: Der in Europa häufigste Genotyp. Alkohol wird mit normaler Geschwindigkeit zu Acetaldehyd umgesetzt.
+      "*":
+        level: info
+        summary: Beschleunigter erster Abbauschritt (His48-Allel).
+        detail: Alkohol wird schneller zu Acetaldehyd umgesetzt, was Trinken unangenehmer machen kann. Träger trinken im Mittel weniger und haben ein geringeres Risiko für Alkoholabhängigkeit.
+    sources:
+      - {label: "Bierut et al. 2012, Mol Psychiatry", url: "https://pubmed.ncbi.nlm.nih.gov/21968928/"}
+
+  - id: bitter_taste
+    title: Bittergeschmack (PTC/PROP)
+    category: merkmale
+    gene: TAS2R38
+    confidence: B
+    variants: [{rsid: rs713598, ref: C, alt: G}]
+    outcomes:
+      "0":
+        level: info
+        summary: Wahrscheinlich Nicht-Schmecker für PTC-artige Bitterstoffe.
+        detail: Ohne das Schmecker-Allel werden bestimmte Bitterstoffe (z. B. in Rosenkohl, Brokkoli) kaum wahrgenommen.
+      "*":
+        level: info
+        summary: Wahrscheinlich Schmecker für PTC-artige Bitterstoffe.
+        detail: Mindestens ein Schmecker-Allel (Pro49). Kohlgemüse und ähnliche Lebensmittel schmecken tendenziell bitterer.
+    notes:
+      - Der vollständige TAS2R38-Haplotyp besteht aus drei SNPs; hier wird nur der aussagekräftigste ausgewertet.
+    sources:
+      - {label: "Kim et al. 2003, Science", url: "https://pubmed.ncbi.nlm.nih.gov/12595690/"}
+
+  - id: actn3
+    title: Muskelfasertyp (ACTN3)
+    category: merkmale
+    gene: ACTN3
+    confidence: B
+    variants: [{rsid: rs1815739, ref: C, alt: T}]
+    outcomes:
+      "0":
+        level: info
+        summary: Zwei funktionsfähige Kopien (RR) – häufiger bei Sprint- und Kraftathleten.
+        detail: Alpha-Actinin-3 wird in schnellen Muskelfasern voll gebildet.
+      "1":
+        level: info
+        summary: Eine funktionsfähige Kopie (RX) – gemischtes Profil.
+        detail: Alpha-Actinin-3 wird gebildet; kein klarer Vorteil in eine Richtung.
+      "2":
+        level: info
+        summary: Kein Alpha-Actinin-3 (XX) – etwas häufiger bei Ausdauerathleten.
+        detail: Etwa 18 % der Europäer haben diesen Genotyp. Er ist gesundheitlich unbedenklich; unter Elite-Sprintern ist er selten.
+    notes:
+      - Der Effekt auf die individuelle Leistung ist klein; Training wiegt deutlich schwerer.
+    sources:
+      - {label: "Yang et al. 2003, Am J Hum Genet", url: "https://pubmed.ncbi.nlm.nih.gov/12879365/"}
+
+  - id: earwax
+    title: Ohrenschmalz-Typ und Körpergeruch
+    category: merkmale
+    gene: ABCC11
+    confidence: A
+    variants: [{rsid: rs17822931, ref: C, alt: T}]
+    outcomes:
+      "2":
+        level: info
+        summary: Trockenes Ohrenschmalz, kaum Achselgeruch.
+        detail: Ohne funktionsfähiges ABCC11 fehlen die Vorstufen des typischen Achselgeruchs. In Europa selten, in Ostasien die Regel.
+      "*":
+        level: info
+        summary: Feuchtes Ohrenschmalz, üblicher Körpergeruch.
+        detail: Mindestens ein funktionsfähiges ABCC11-Allel – der in Europa übliche Typ.
+    sources:
+      - {label: "Yoshiura et al. 2006, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/16444273/"}
+
+  - id: cilantro
+    title: Koriander-Geschmack
+    category: merkmale
+    gene: OR6A2
+    confidence: C
+    variants: [{rsid: rs72921001, ref: C, alt: A}]
+    outcomes:
+      "0":
+        level: info
+        summary: Leicht erhöhte Chance, Koriander als seifig zu empfinden.
+        detail: Zwei C-Allele nahe dem Geruchsrezeptor OR6A2. Der Effekt ist klein – die meisten Menschen mit diesem Genotyp mögen Koriander trotzdem.
+      "*":
+        level: info
+        summary: Eher keine seifige Koriander-Wahrnehmung.
+        detail: Das A-Allel senkt die Wahrscheinlichkeit für den seifigen Eindruck leicht.
+    sources:
+      - {label: "Eriksson et al. 2012, Flavour", url: "https://doi.org/10.1186/2044-7248-1-22"}
+
+  - id: asparagus
+    title: Spargelgeruch im Urin wahrnehmen
+    category: merkmale
+    gene: OR2M7
+    confidence: C
+    variants: [{rsid: rs4481887, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: info
+        summary: Geringere Chance, den Spargelgeruch zu riechen.
+        detail: Ohne A-Allel nimmt ein größerer Teil der Menschen den typischen Geruch nicht wahr.
+      "*":
+        level: info
+        summary: Erhöhte Chance, den Spargelgeruch zu riechen.
+        detail: Das A-Allel nahe einem Geruchsrezeptor-Cluster erhöht die Wahrscheinlichkeit, den Geruch wahrzunehmen.
+    sources:
+      - {label: "Eriksson et al. 2010, PLoS Genet", url: "https://pubmed.ncbi.nlm.nih.gov/20585627/"}
+
+  - id: photic_sneeze
+    title: Niesen bei hellem Licht
+    category: merkmale
+    confidence: C
+    variants: [{rsid: rs10427255, ref: T, alt: C}]
+    outcomes:
+      "0":
+        level: info
+        summary: Geringere Neigung zum Lichtniesen.
+        detail: Ohne C-Allel ist der photische Niesreflex etwas seltener.
+      "*":
+        level: info
+        summary: Erhöhte Neigung zum Lichtniesen.
+        detail: Jedes C-Allel erhöht die Chance auf den photischen Niesreflex um etwa das 1,3-Fache.
+    sources:
+      - {label: "Eriksson et al. 2010, PLoS Genet", url: "https://pubmed.ncbi.nlm.nih.gov/20585627/"}
+
+  - id: eye_color_herc2
+    title: Augenfarbe (Hauptschalter HERC2)
+    category: merkmale
+    gene: HERC2/OCA2
+    confidence: A
+    variants: [{rsid: rs12913832, ref: A, alt: G}]
+    outcomes:
+      "2":
+        level: info
+        summary: Sehr wahrscheinlich blaue oder helle Augen.
+        detail: Zwei G-Allele drosseln OCA2 in der Iris. Die große Mehrheit der Träger hat blaue Augen, ein kleinerer Teil grüne oder graue.
+      "1":
+        level: info
+        summary: Wahrscheinlich braune, seltener grüne oder haselnussfarbene Augen.
+        detail: Ein A-Allel reicht meist für merkliche Pigmentierung der Iris.
+      "0":
+        level: info
+        summary: Sehr wahrscheinlich braune Augen.
+        detail: Zwei A-Allele bedeuten volle OCA2-Aktivität in der Iris.
+    notes:
+      - Grobe Einzel-SNP-Aussage. Das Pigmentierungsmodul (HIrisPlex-S) rechnet später mit vielen SNPs genaue Wahrscheinlichkeiten.
+    sources:
+      - {label: "Sturm et al. 2008, Am J Hum Genet", url: "https://pubmed.ncbi.nlm.nih.gov/18252222/"}
+
+  - id: red_hair
+    title: Rote Haare (MC1R)
+    category: merkmale
+    gene: MC1R
+    confidence: A
+    kind: panel
+    variants:
+      - {rsid: rs1805007, name: R151C, ref: C, alt: T}
+      - {rsid: rs1805008, name: R160W, ref: C, alt: T}
+      - {rsid: rs1805009, name: D294H, ref: G, alt: C}
+      - {rsid: rs11547464, name: R142H, ref: G, alt: A}
+      - {rsid: rs1805006, name: D84E, ref: C, alt: A}
+    panel:
+      none:
+        level: info
+        summary: Keine der starken Rothaar-Varianten gefunden.
+        detail: Rote Haare sind damit unwahrscheinlich.
+      one:
+        level: info
+        summary: Eine Rothaar-Variante – Anlageträger.
+        detail: Träger haben meist keine roten Haare, aber häufiger Sommersprossen, helle sonnenempfindliche Haut und teils einen rötlichen Bart. Das Hautkrebsrisiko ist leicht erhöht; Sonnenschutz lohnt sich.
+      many:
+        level: info
+        summary: Zwei Rothaar-Varianten – rote Haare wahrscheinlich.
+        detail: Zwei stark wirksame MC1R-Varianten führen bei der Mehrheit zu rotem Haar, heller Haut und hoher UV-Empfindlichkeit. Konsequenter Sonnenschutz ist sinnvoll.
+    sources:
+      - {label: "Valverde et al. 1995, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/7581459/"}
+
+  - id: freckles_irf4
+    title: Sommersprossen und Sonnenempfindlichkeit (IRF4)
+    category: merkmale
+    gene: IRF4
+    confidence: B
+    variants: [{rsid: rs12203592, ref: C, alt: T}]
+    outcomes:
+      "0":
+        level: info
+        summary: Keine IRF4-Variante für Sommersprossen.
+        detail: Der häufigste Genotyp.
+      "*":
+        level: info
+        summary: Neigung zu Sommersprossen und sonnenempfindlicher Haut.
+        detail: Das T-Allel geht mit Sommersprossen, hellerer Haut, schlechterer Bräunung und eher braunem Haar einher.
+    sources:
+      - {label: "Han et al. 2008, PLoS Genet", url: "https://pubmed.ncbi.nlm.nih.gov/18483556/"}
+
+  - id: blond_kitlg
+    title: Blondes Haar (KITLG)
+    category: merkmale
+    gene: KITLG
+    confidence: B
+    variants: [{rsid: rs12821256, ref: T, alt: C}]
+    outcomes:
+      "0":
+        level: info
+        summary: Keine KITLG-Blond-Variante.
+        detail: Diese nordeuropäische Blond-Variante liegt nicht vor; andere Gene beeinflussen die Haarfarbe weiterhin.
+      "*":
+        level: info
+        summary: Erhöhte Chance auf blondes Haar.
+        detail: Das C-Allel verändert einen Verstärker von KITLG in den Haarfollikeln und hellt die Haarfarbe auf.
+    sources:
+      - {label: "Guenther et al. 2014, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/24880339/"}
+
+  - id: skin_slc24a5
+    title: Hautpigmentierung (SLC24A5)
+    category: merkmale
+    gene: SLC24A5
+    confidence: A
+    variants: [{rsid: rs1426654, ref: G, alt: A}]
+    outcomes:
+      "2":
+        level: info
+        summary: Europäisch-typische helle Variante (zwei A-Allele).
+        detail: In Europa nahezu durchgängig vorhanden; einer der stärksten Einzeleffekte auf helle Haut.
+      "1":
+        level: info
+        summary: Eine helle und eine dunklere Variante.
+        detail: Mittlere Wirkung auf die Hautpigmentierung.
+      "0":
+        level: info
+        summary: Ursprüngliche, dunklere Variante (zwei G-Allele).
+        detail: Typisch für afrikanische und ostasiatische Herkunft.
+    sources:
+      - {label: "Lamason et al. 2005, Science", url: "https://pubmed.ncbi.nlm.nih.gov/16357253/"}
+
+  - id: skin_slc45a2
+    title: Hautpigmentierung (SLC45A2)
+    category: merkmale
+    gene: SLC45A2
+    confidence: A
+    variants: [{rsid: rs16891982, ref: C, alt: G}]
+    outcomes:
+      "2":
+        level: info
+        summary: Zwei helle Allele (Phe374) – helle Haut, eher helles Haar.
+        detail: Der in Nord- und Mitteleuropa vorherrschende Genotyp.
+      "1":
+        level: info
+        summary: Ein helles und ein dunkleres Allel.
+        detail: Tendenziell etwas dunklere Haut und dunkleres Haar als beim europäischen Durchschnitt.
+      "0":
+        level: info
+        summary: Zwei ursprüngliche Allele (Leu374) – dunklere Pigmentierung.
+        detail: Außerhalb Europas der übliche Genotyp.
+    sources:
+      - {label: "Graf et al. 2005, Hum Mutat", url: "https://pubmed.ncbi.nlm.nih.gov/15714523/"}
+
+  - id: norovirus
+    title: Norovirus-Resistenz (Sekretor-Status)
+    category: merkmale
+    gene: FUT2
+    confidence: A
+    variants: [{rsid: rs601338, ref: G, alt: A}]
+    outcomes:
+      "2":
+        level: info
+        summary: Nicht-Sekretor – weitgehend resistent gegen die häufigsten Norovirus-Stämme.
+        detail: Ohne funktionsfähiges FUT2 fehlen auf den Schleimhäuten die Andockstellen für die meisten Noroviren (v. a. GII.4). Nicht-Sekretoren haben dafür im Mittel etwas niedrigere Vitamin-B12-Spiegel.
+      "*":
+        level: info
+        summary: Sekretor – übliche Empfänglichkeit für Noroviren.
+        detail: Mindestens ein funktionsfähiges FUT2-Allel, wie bei rund 80 % der Europäer.
+    sources:
+      - {label: "Lindesmith et al. 2003, Nat Med", url: "https://pubmed.ncbi.nlm.nih.gov/12692541/"}
+
+  - id: ccr5_delta32
+    title: CCR5-Δ32 (HIV-Resistenz)
+    category: merkmale
+    gene: CCR5
+    confidence: A
+    variants: [{rsid: rs333, name: "Δ32", ref: I, alt: D}]
+    outcomes:
+      "0":
+        level: info
+        summary: Keine Δ32-Deletion.
+        detail: Der häufigste Genotyp.
+      "1":
+        level: info
+        summary: Eine Kopie der Δ32-Deletion.
+        detail: Etwa 10–15 % der Nordeuropäer tragen eine Kopie. Sie schützt nicht vor einer HIV-Infektion, kann den Verlauf aber verlangsamen.
+      "2":
+        level: info
+        summary: Zwei Kopien der Δ32-Deletion – weitgehend resistent gegen die üblichen HIV-1-Stämme.
+        detail: Ohne CCR5-Rezeptor können R5-trope HIV-1-Stämme kaum in Zellen eindringen. Der Schutz ist nicht absolut.
+    sources:
+      - {label: "Samson et al. 1996, Nature", url: "https://pubmed.ncbi.nlm.nih.gov/8751444/"}
+
+  - id: vitamin_d_gc
+    title: Vitamin-D-Spiegel (GC)
+    category: merkmale
+    gene: GC
+    confidence: B
+    variants: [{rsid: rs2282679, ref: T, alt: G}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Keine Neigung zu niedrigeren Vitamin-D-Spiegeln durch GC.
+        detail: Der häufigste Genotyp.
+      "1":
+        level: info
+        summary: Leichte Neigung zu niedrigeren Vitamin-D-Spiegeln.
+        detail: Ein G-Allel im Gen des Vitamin-D-bindenden Proteins senkt den 25-OH-Vitamin-D-Spiegel im Mittel geringfügig.
+      "2":
+        level: info
+        summary: Neigung zu niedrigeren Vitamin-D-Spiegeln.
+        detail: Zwei G-Allele; die Spiegel liegen im Mittel merklich niedriger. Ob ein Mangel vorliegt, zeigt nur eine Blutuntersuchung.
+    sources:
+      - {label: "Wang et al. 2010, Lancet", url: "https://pubmed.ncbi.nlm.nih.gov/20541252/"}
+
+  - id: mthfr_c677t
+    title: MTHFR C677T
+    category: merkmale
+    gene: MTHFR
+    confidence: B
+    variants: [{rsid: rs1801133, name: C677T, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Normale MTHFR-Aktivität an dieser Stelle.
+        detail: Keine C677T-Variante.
+      "1":
+        level: normal
+        summary: Eine Kopie von C677T – Enzymaktivität etwa 65 %.
+        detail: Sehr häufig und in aller Regel ohne Bedeutung.
+      "2":
+        level: info
+        summary: Zwei Kopien von C677T – Enzymaktivität etwa 30 %.
+        detail: Etwa 10 % der Europäer. Bei niedriger Folatzufuhr kann das Homocystein leicht erhöht sein; ausreichend Folat gleicht das aus. Die Variante wird im Internet oft überbewertet – Fachgesellschaften raten von Routinetests ab.
+    sources:
+      - {label: "Hickey et al. 2013 (ACMG-Leitlinie), Genet Med", url: "https://pubmed.ncbi.nlm.nih.gov/23288205/"}
+
+  - id: comt_val158met
+    title: COMT Val158Met
+    category: merkmale
+    gene: COMT
+    confidence: D
+    variants: [{rsid: rs4680, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: info
+        summary: Val/Val – höhere COMT-Aktivität.
+        detail: Dopamin im Stirnhirn wird schneller abgebaut.
+      "1":
+        level: info
+        summary: Val/Met – mittlere COMT-Aktivität.
+        detail: Zwischenform.
+      "2":
+        level: info
+        summary: Met/Met – niedrigere COMT-Aktivität.
+        detail: Dopamin im Stirnhirn wird langsamer abgebaut.
+    notes:
+      - Populäre Deutungen („Krieger" gegen „Grübler") sind wissenschaftlich schwach belegt; die Effekte auf Stressverarbeitung und Schmerzempfinden sind klein und uneinheitlich.
+    sources:
+      - {label: "SNPedia rs4680", url: "https://www.snpedia.com/index.php/Rs4680"}
+
+  - id: omega3_fads1
+    title: Umwandlung pflanzlicher Omega-3-Fettsäuren (FADS1)
+    category: merkmale
+    gene: FADS1
+    confidence: B
+    variants: [{rsid: rs174537, ref: G, alt: T}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Übliche Umwandlung pflanzlicher Fettsäuren in die langkettigen Formen.
+        detail: Zwei G-Allele gehen mit höherer Aktivität des Enzyms einher, das aus pflanzlichen Vorstufen (etwa aus Leinöl oder Walnüssen) die langkettigen Fettsäuren EPA und Arachidonsäure bildet.
+      "1":
+        level: info
+        summary: Etwas geringere Umwandlung pflanzlicher Fettsäuren.
+        detail: Ein T-Allel senkt die Enzymaktivität mäßig; die Blutspiegel der langkettigen Fettsäuren liegen im Mittel etwas niedriger.
+      "2":
+        level: info
+        summary: Geringere Umwandlung pflanzlicher Fettsäuren.
+        detail: Zwei T-Allele gehen mit merklich niedrigeren Spiegeln der langkettigen Fettsäuren einher, wenn diese nur aus pflanzlichen Vorstufen stammen. Fisch oder Algenöl liefern sie direkt.
+    sources:
+      - {label: "Tanaka et al. 2009, PLoS Genet", url: "https://pubmed.ncbi.nlm.nih.gov/19148276/"}
+
+  - id: betacarotene_bco1
+    title: Umwandlung von Beta-Carotin in Vitamin A (BCO1)
+    category: merkmale
+    gene: BCO1
+    confidence: C
+    variants: [{rsid: rs7501331, ref: C, alt: T}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Übliche Umwandlung von Beta-Carotin in Vitamin A.
+        detail: Keine Kopie der Variante, die die Umwandlung bremst.
+      "*":
+        level: info
+        summary: Verminderte Umwandlung von Beta-Carotin in Vitamin A.
+        detail: Träger des T-Allels wandelten in einer Studie etwa ein Drittel weniger Beta-Carotin um. Wer Vitamin A auch aus tierischen Lebensmitteln bezieht, merkt davon nichts.
+    sources:
+      - {label: "Leung et al. 2009, FASEB J", url: "https://pubmed.ncbi.nlm.nih.gov/19103647/"}
+
+  # X-Chromosom: Männer haben nur eine Kopie (in der Rohdatei doppelt geschrieben), also 0 oder 2.
+  - id: hairloss_ar
+    title: Erblicher Haarausfall – Abschnitt am Androgenrezeptor-Gen (X-Chromosom)
+    category: merkmale
+    gene: AR/EDA2R
+    confidence: B
+    variants: [{rsid: rs2497938, ref: C, alt: T}]
+    sex: männlich
+    # Männer haben nur ein X: Ein gemischter Genotyp ist ein Messfehler.
+    implausible: ["1"]
+    outcomes:
+      "0":
+        level: info
+        summary: Seltenere Variante C – deutlich geringere Neigung zu frühem erblichem Haarausfall.
+        detail: Dieser Abschnitt neben dem Gen für den Androgenrezeptor hat von allen bekannten Stellen den größten einzelnen Einfluss auf den erblichen Haarausfall bei Männern. Nur etwa jeder sechste europäische Mann trägt wie du die Variante C. In einer Studie mit früh und stark betroffenen Männern war sie deutlich seltener als bei Männern ohne Haarausfall. Ausgeschlossen ist Haarausfall damit nicht; viele weitere Stellen wirken mit (siehe den polygenen Score).
+      "2":
+        level: info
+        summary: Häufige Variante T – die übliche, mit erblichem Haarausfall verbundene Form.
+        detail: Dieser Abschnitt neben dem Gen für den Androgenrezeptor hat von allen bekannten Stellen den größten einzelnen Einfluss auf den erblichen Haarausfall bei Männern. Rund fünf von sechs europäischen Männern tragen wie du die Variante T. Weil sie so verbreitet ist, sagt sie für sich wenig – sie bedeutet nur, dass der seltene Schutz durch die Variante C fehlt. Wie stark die Neigung insgesamt ist, zeigt der polygene Score besser.
+        risk:
+          - {label: "Chance auf frühen, ausgeprägten Haarausfall gegenüber Variante C (Männer)", value: "etwa 2,2-fach (95-%-Bereich 2,0 bis 2,4)"}
+    notes:
+      - Das X-Chromosom eines Mannes stammt von der Mutter. Diese Stelle sagt deshalb etwas über die mütterliche Seite; die vielen anderen beteiligten Stellen kommen von beiden Eltern.
+    sources:
+      - {label: "Li et al. 2012, PLoS Genet", url: "https://pubmed.ncbi.nlm.nih.gov/22693459/"}
+      - {label: "Hagenaars et al. 2017, PLoS Genet", url: "https://pubmed.ncbi.nlm.nih.gov/28196072/"}
+
+  - id: tanning_tyr
+    title: Bräunung und Sonnenempfindlichkeit (TYR)
+    category: merkmale
+    gene: TYR
+    confidence: B
+    variants: [{rsid: rs1393350, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: info
+        summary: Keine TYR-Variante für geringere Bräunung.
+        detail: Der häufigste Genotyp.
+      "*":
+        level: info
+        summary: Neigung zu geringerer Bräunung und helleren Augen.
+        detail: Das A-Allel geht mit schlechterer Bräunung, helleren Augen und einem leicht erhöhten Hautkrebsrisiko einher; Sonnenschutz lohnt sich.
+    sources:
+      - {label: "Sulem et al. 2007, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/17952075/"}

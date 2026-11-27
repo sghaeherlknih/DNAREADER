@@ -1,0 +1,327 @@
+# Häufige Einzelvarianten mit gut belegtem Einfluss auf Krankheitsrisiken.
+# Allele auf dem Plus-Strang von GRCh37; `alt` ist das Risiko-Allel.
+# Die Risikoangaben gelten für europäische Abstammung und sind Näherungen.
+rules:
+  - id: celiac_hla
+    title: Zöliakie – HLA-Risikotypen
+    category: gesundheit
+    gene: HLA-DQA1/DQB1
+    confidence: B
+    variants:
+      - {rsid: rs2187668, name: "DQ2.5-Marker", ref: C, alt: T}
+      - {rsid: rs7454108, name: "DQ8-Marker", ref: T, alt: C}
+    outcomes:
+      "0/0":
+        level: normal
+        summary: Weder DQ2.5 noch DQ8 – Zöliakie sehr unwahrscheinlich.
+        detail: Über 95 % der Zöliakie-Betroffenen tragen DQ2.5 oder DQ8. Ohne beide ist die Erkrankung sehr unwahrscheinlich; der seltenere Typ DQ2.2 wird hier nicht erfasst.
+        risk:
+          - {label: "Lebenszeitrisiko Zöliakie", value: "deutlich unter 1 %"}
+      "*/*":
+        level: info
+        summary: HLA-Risikotyp für Zöliakie vorhanden.
+        detail: Etwa 30–40 % der Europäer tragen DQ2.5 oder DQ8, aber nur ein kleiner Teil erkrankt. Der Befund ist Voraussetzung, kein Nachweis. Bei passenden Beschwerden hilft ein Antikörpertest.
+        risk:
+          - {label: "Lebenszeitrisiko Zöliakie", value: "etwa 3 % (Bevölkerung: rund 1 %)"}
+    notes:
+      - Die HLA-Typen werden über Marker-SNPs geschätzt; das ist keine vollwertige HLA-Typisierung.
+    sources:
+      - {label: "Monsuur et al. 2008, PLoS One", url: "https://pubmed.ncbi.nlm.nih.gov/18509540/"}
+
+  - id: t2d_tcf7l2
+    title: Typ-2-Diabetes (TCF7L2)
+    category: gesundheit
+    gene: TCF7L2
+    confidence: B
+    variants: [{rsid: rs7903146, ref: C, alt: T}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Kein Risiko-Allel am stärksten bekannten Diabetes-Locus.
+        detail: Das Risiko entspricht an dieser Stelle dem Grundrisiko; Lebensstil und viele weitere Gene wirken weiterhin.
+      "1":
+        level: info
+        summary: Ein Risiko-Allel – Chancenverhältnis etwa 1,4.
+        detail: TCF7L2 ist der stärkste häufige Einzel-Locus für Typ-2-Diabetes. Gewicht und Bewegung beeinflussen das Risiko deutlich stärker.
+        risk:
+          - {label: "Odds Ratio Typ-2-Diabetes", value: "≈ 1,4"}
+      "2":
+        level: erhoeht
+        summary: Zwei Risiko-Allele – Chancenverhältnis etwa 1,8 bis 2.
+        detail: Etwa 8–10 % der Europäer. Gewicht und Bewegung beeinflussen das Risiko weiterhin stärker als dieser Genotyp.
+        risk:
+          - {label: "Odds Ratio Typ-2-Diabetes", value: "≈ 1,8–2,0"}
+    sources:
+      - {label: "Grant et al. 2006, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/16415884/"}
+
+  - id: cad_9p21
+    title: Koronare Herzkrankheit (9p21)
+    category: gesundheit
+    gene: CDKN2B-AS1
+    confidence: B
+    variants: [{rsid: rs10757278, ref: A, alt: G}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Kein Risiko-Allel am 9p21-Locus.
+        detail: Gegenüber dem Bevölkerungsdurchschnitt leicht vermindertes Risiko an diesem Locus.
+      "1":
+        level: info
+        summary: Ein Risiko-Allel – der häufigste Genotyp.
+        detail: Etwa die Hälfte der Europäer; das Risiko entspricht ungefähr dem Durchschnitt.
+        risk:
+          - {label: "Odds Ratio Herzinfarkt (gegenüber AA)", value: "≈ 1,25"}
+      "2":
+        level: erhoeht
+        summary: Zwei Risiko-Allele – Chancenverhältnis etwa 1,6 gegenüber Nicht-Trägern.
+        detail: Etwa 20–25 % der Europäer. Der Locus wirkt unabhängig von Cholesterin und Blutdruck; die klassischen Risikofaktoren bleiben die wirksamsten Stellschrauben.
+        risk:
+          - {label: "Odds Ratio Herzinfarkt (gegenüber AA)", value: "≈ 1,6"}
+    sources:
+      - {label: "Helgadottir et al. 2007, Science", url: "https://pubmed.ncbi.nlm.nih.gov/17478679/"}
+
+  - id: lpa
+    title: Lipoprotein(a) (LPA)
+    category: gesundheit
+    gene: LPA
+    confidence: B
+    kind: panel
+    variants:
+      - {rsid: rs10455872, ref: A, alt: G}
+      - {rsid: rs3798220, ref: T, alt: C}
+    panel:
+      none:
+        level: normal
+        summary: Keine der beiden häufigen Varianten für hohes Lp(a).
+        detail: Ein erhöhter Lp(a)-Wert ist damit weniger wahrscheinlich, aber nicht ausgeschlossen.
+      one:
+        level: erhoeht
+        summary: Eine Variante für erhöhtes Lp(a) – Chancenverhältnis für koronare Herzkrankheit etwa 1,5 bis 1,9.
+        detail: Lp(a) ist ein weitgehend genetisch festgelegter Risikofaktor. Der Wert lässt sich einmalig im Blut bestimmen; das wird in europäischen Leitlinien ohnehin für jeden Erwachsenen empfohlen.
+        risk:
+          - {label: "Odds Ratio koronare Herzkrankheit", value: "≈ 1,5–1,9"}
+      many:
+        level: erhoeht
+        summary: Zwei Varianten für erhöhtes Lp(a) – Chancenverhältnis etwa 2,5 und mehr.
+        detail: Ein deutlich erhöhter Lp(a)-Wert ist wahrscheinlich. Eine Blutbestimmung und die Besprechung mit einer Ärztin oder einem Arzt sind sinnvoll.
+        risk:
+          - {label: "Odds Ratio koronare Herzkrankheit", value: "≈ 2,5–4"}
+    sources:
+      - {label: "Clarke et al. 2009, N Engl J Med", url: "https://pubmed.ncbi.nlm.nih.gov/20032323/"}
+
+  - id: afib_4q25
+    title: Vorhofflimmern (4q25/PITX2)
+    category: gesundheit
+    gene: PITX2
+    confidence: B
+    variants: [{rsid: rs2200733, ref: C, alt: T}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Kein Risiko-Allel am stärksten Locus für Vorhofflimmern.
+        detail: Der häufigste Genotyp.
+      "1":
+        level: info
+        summary: Ein Risiko-Allel – Chancenverhältnis etwa 1,7.
+        detail: Etwa 20 % der Europäer tragen ein T-Allel.
+        risk:
+          - {label: "Odds Ratio Vorhofflimmern", value: "≈ 1,7"}
+      "2":
+        level: erhoeht
+        summary: Zwei Risiko-Allele – Chancenverhältnis etwa 2,5 bis 3.
+        detail: Seltener Genotyp. Bei Herzstolpern oder unregelmäßigem Puls lohnt eine Abklärung.
+        risk:
+          - {label: "Odds Ratio Vorhofflimmern", value: "≈ 2,5–3"}
+    sources:
+      - {label: "Gudbjartsson et al. 2007, Nature", url: "https://pubmed.ncbi.nlm.nih.gov/17603472/"}
+
+  - id: amd
+    title: Altersbedingte Makuladegeneration (CFH, ARMS2)
+    category: gesundheit
+    gene: CFH/ARMS2
+    confidence: B
+    variants:
+      - {rsid: rs1061170, name: "CFH Y402H", ref: T, alt: C}
+      - {rsid: rs10490924, name: "ARMS2 A69S", ref: G, alt: T}
+    outcomes:
+      "0/0":
+        level: normal
+        summary: Keine der beiden Haupt-Risikovarianten – unterdurchschnittliches Risiko.
+        detail: CFH und ARMS2 erklären zusammen einen großen Teil des erblichen AMD-Risikos.
+      "2/2":
+        level: hoch
+        summary: Beide Varianten doppelt – stark erhöhtes Risiko.
+        detail: Chancenverhältnis für fortgeschrittene AMD im zweistelligen Bereich. Nichtrauchen und regelmäßige augenärztliche Kontrollen ab 50 sind die wichtigsten Maßnahmen.
+        risk:
+          - {label: "Odds Ratio fortgeschrittene AMD", value: "> 20"}
+      "2/*":
+        level: erhoeht
+        summary: CFH Y402H doppelt – deutlich erhöhtes Risiko.
+        detail: Zwei C-Allele in CFH erhöhen die Chance auf AMD etwa auf das 5- bis 7-Fache. Nichtrauchen und augenärztliche Kontrollen ab 50 sind sinnvoll.
+        risk:
+          - {label: "Odds Ratio AMD (CFH CC)", value: "≈ 5–7"}
+      "*/2":
+        level: erhoeht
+        summary: ARMS2 A69S doppelt – deutlich erhöhtes Risiko.
+        detail: Zwei T-Allele in ARMS2 erhöhen die Chance auf AMD etwa auf das 7- bis 8-Fache. Nichtrauchen und augenärztliche Kontrollen ab 50 sind sinnvoll.
+        risk:
+          - {label: "Odds Ratio AMD (ARMS2 TT)", value: "≈ 7–8"}
+      "*/*":
+        level: info
+        summary: Mindestens ein Risiko-Allel – mäßig erhöhtes Risiko.
+        detail: Einzelne Risiko-Allele in CFH (≈ 2,5-fach) oder ARMS2 (≈ 2,7-fach) sind in Europa sehr häufig. Rauchen vervielfacht das Risiko zusätzlich.
+        risk:
+          - {label: "Odds Ratio AMD je Risiko-Allel", value: "≈ 2,5"}
+    sources:
+      - {label: "Klein et al. 2005, Science", url: "https://pubmed.ncbi.nlm.nih.gov/15761122/"}
+      - {label: "Rivera et al. 2005, Hum Mol Genet", url: "https://pubmed.ncbi.nlm.nih.gov/16174643/"}
+
+  - id: gout_abcg2
+    title: Gicht und Harnsäure (ABCG2)
+    category: gesundheit
+    gene: ABCG2
+    confidence: B
+    variants: [{rsid: rs2231142, name: Q141K, ref: G, alt: T}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Normale Harnsäure-Ausscheidung über ABCG2.
+        detail: Der häufigste Genotyp.
+      "1":
+        level: info
+        summary: Ein Risiko-Allel – Chancenverhältnis für Gicht etwa 1,7.
+        detail: Der Transporter ABCG2 arbeitet etwa halb so gut; die Harnsäure liegt im Mittel höher.
+        risk:
+          - {label: "Odds Ratio Gicht", value: "≈ 1,7"}
+      "2":
+        level: erhoeht
+        summary: Zwei Risiko-Allele – Chancenverhältnis für Gicht etwa 3.
+        detail: Deutlich verminderte Harnsäure-Ausscheidung über den Darm.
+        risk:
+          - {label: "Odds Ratio Gicht", value: "≈ 3"}
+    sources:
+      - {label: "Woodward et al. 2009, PNAS", url: "https://pubmed.ncbi.nlm.nih.gov/19506252/"}
+
+  - id: obesity_fto
+    title: Körpergewicht (FTO)
+    category: gesundheit
+    gene: FTO
+    confidence: B
+    variants: [{rsid: rs1421085, ref: T, alt: C}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Kein FTO-Risiko-Allel.
+        detail: An diesem Locus keine Neigung zu höherem Körpergewicht.
+      "1":
+        level: info
+        summary: Ein FTO-Risiko-Allel – im Mittel etwa 1 bis 1,5 kg mehr.
+        detail: Der Effekt ist klein und verschwindet bei körperlich aktiven Menschen weitgehend.
+      "2":
+        level: info
+        summary: Zwei FTO-Risiko-Allele – im Mittel etwa 3 kg mehr, Chancenverhältnis für Adipositas etwa 1,7.
+        detail: Etwa 16 % der Europäer. Bewegung schwächt den Effekt deutlich ab.
+        risk:
+          - {label: "Odds Ratio Adipositas", value: "≈ 1,7"}
+    sources:
+      - {label: "Frayling et al. 2007, Science", url: "https://pubmed.ncbi.nlm.nih.gov/17434869/"}
+
+  - id: nicotine_chrna5
+    title: Nikotinabhängigkeit (CHRNA5)
+    category: gesundheit
+    gene: CHRNA5
+    confidence: B
+    variants: [{rsid: rs16969968, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Kein Risiko-Allel.
+        detail: An diesem Locus keine verstärkte Neigung zu starker Nikotinabhängigkeit.
+      "1":
+        level: info
+        summary: Ein Risiko-Allel – Raucher rauchen im Mittel etwas mehr.
+        detail: Betrifft nur Menschen, die rauchen; für Nichtraucher ohne Bedeutung.
+      "2":
+        level: erhoeht
+        summary: Zwei Risiko-Allele – stärkere Neigung zu Nikotinabhängigkeit.
+        detail: Raucher mit diesem Genotyp rauchen im Mittel mehr, hören schwerer auf und haben ein etwa verdoppeltes Lungenkrebsrisiko gegenüber anderen Rauchern. Für Nichtraucher ohne Bedeutung.
+    sources:
+      - {label: "Thorgeirsson et al. 2008, Nature", url: "https://pubmed.ncbi.nlm.nih.gov/18385739/"}
+
+  - id: crohn_nod2
+    title: Morbus Crohn (NOD2)
+    category: gesundheit
+    gene: NOD2
+    confidence: B
+    kind: panel
+    variants:
+      - {rsid: rs2066844, name: R702W, ref: C, alt: T}
+      - {rsid: rs2066845, name: G908R, ref: G, alt: C}
+      - {rsid: rs2066847, name: "1007fs", ref: D, alt: I}
+    panel:
+      none:
+        level: normal
+        summary: Keine der drei NOD2-Hauptvarianten.
+        detail: An diesem Gen kein erhöhtes Risiko.
+      one:
+        level: info
+        summary: Eine NOD2-Variante – Chancenverhältnis etwa 2 bis 4.
+        detail: Das absolute Risiko bleibt niedrig, die allermeisten Träger erkranken nie.
+        risk:
+          - {label: "Odds Ratio Morbus Crohn", value: "≈ 2–4"}
+          - {label: "Lebenszeitrisiko", value: "unter 1 %"}
+      many:
+        level: erhoeht
+        summary: Zwei NOD2-Varianten – Chancenverhältnis etwa 17 bis 40.
+        detail: Trotz des hohen relativen Risikos erkrankt nur eine Minderheit. Bei anhaltenden Bauchbeschwerden lohnt eine gastroenterologische Abklärung.
+        risk:
+          - {label: "Odds Ratio Morbus Crohn", value: "≈ 17–40"}
+          - {label: "Lebenszeitrisiko", value: "etwa 3–8 %"}
+    sources:
+      - {label: "Economou et al. 2004, Am J Gastroenterol", url: "https://pubmed.ncbi.nlm.nih.gov/15571588/"}
+
+  - id: hla_b27
+    title: HLA-B27 (Morbus Bechterew)
+    category: gesundheit
+    gene: HLA-B
+    confidence: B
+    variants: [{rsid: rs4349859, name: "B27-Marker", ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Wahrscheinlich HLA-B27-negativ.
+        detail: Über 90 % der Menschen mit Morbus Bechterew sind B27-positiv; ohne B27 ist die Erkrankung selten.
+      "*":
+        level: info
+        summary: Wahrscheinlich HLA-B27-positiv.
+        detail: Etwa 6–9 % der Mitteleuropäer tragen B27. Nur ein kleiner Teil erkrankt; bei chronischem tiefem Rückenschmerz mit Morgensteifigkeit ist der Befund aber ein wichtiger Hinweis für die Rheumatologie.
+        risk:
+          - {label: "Lebenszeitrisiko Morbus Bechterew", value: "etwa 2–5 % (ohne B27: unter 0,1 %)"}
+    notes:
+      - Schätzung über einen Marker-SNP (bei Europäern sehr treffsicher), keine vollwertige HLA-Typisierung.
+    sources:
+      - {label: "Evans et al. 2011, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/21743469/"}
+
+  - id: covid_3p21
+    title: Schwerer COVID-19-Verlauf (3p21.31)
+    category: gesundheit
+    gene: LZTFL1
+    confidence: B
+    variants: [{rsid: rs35044562, ref: A, alt: G}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Kein Risiko-Haplotyp auf Chromosom 3.
+        detail: Der stärkste bekannte genetische Risikofaktor für schwere COVID-19-Verläufe liegt nicht vor.
+      "1":
+        level: info
+        summary: Eine Kopie des Risiko-Haplotyps – Chancenverhältnis für einen schweren Verlauf etwa 1,6.
+        detail: Der Abschnitt stammt aus dem Erbgut von Neandertalern; etwa 16 % der Europäer tragen ihn. Alter, Vorerkrankungen und Impfstatus wiegen deutlich schwerer.
+        risk:
+          - {label: "Odds Ratio schwerer Verlauf", value: "≈ 1,6"}
+      "2":
+        level: erhoeht
+        summary: Zwei Kopien des Risiko-Haplotyps – deutlich erhöhte Chance auf einen schweren Verlauf.
+        detail: Selten. Alter, Vorerkrankungen und Impfstatus bleiben die wichtigeren Einflüsse.
+    sources:
+      - {label: "Zeberg & Pääbo 2020, Nature", url: "https://pubmed.ncbi.nlm.nih.gov/32998156/"}

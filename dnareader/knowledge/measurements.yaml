@@ -1,0 +1,110 @@
+# Freiwillige eigene Messwerte. Sie bleiben in der lokalen Datenbank und werden mit den
+# üblichen klinischen Schwellen eingeordnet und den passenden genetischen Befunden
+# gegenübergestellt. Ein gemessener Wert sagt mehr als jede genetische Neigung.
+#
+# bands: aufsteigend; `below` ist die Obergrenze (ausschließlich), das letzte Band hat keine.
+# related: Kennungen genetischer Befunde, die zum Messwert gehören.
+measurements:
+  - id: ldl
+    label: LDL-Cholesterin
+    unit: mg/dl
+    range: [20, 500]
+    bands:
+      - {below: 100, level: normal, label: optimal}
+      - {below: 130, level: normal, label: nahezu optimal}
+      - {below: 160, level: info, label: grenzwertig erhöht}
+      - {below: 190, level: erhoeht, label: hoch}
+      - {level: hoch, label: "sehr hoch – auf familiäre Hypercholesterinämie abklären lassen"}
+    note: Welcher Zielwert gilt, hängt vom gesamten Herz-Kreislauf-Risiko ab; bei hohem Risiko liegen die Ziele deutlich unter 100 mg/dl.
+    source: Einteilung nach NCEP ATP III; Zielwerte nach ESC/EAS-Leitlinie 2019
+    related: [prs_PGS003873, apob_fh, prs_PGS003725, cad_9p21]
+
+  - id: lpa
+    label: Lipoprotein(a)
+    unit: mg/dl
+    range: [0, 400]
+    bands:
+      - {below: 30, level: normal, label: unauffällig}
+      - {below: 50, level: info, label: grenzwertig}
+      - {below: 180, level: erhoeht, label: erhöht}
+      - {level: hoch, label: "sehr hoch – Risiko ähnlich wie bei familiärer Hypercholesterinämie"}
+    note: Lp(a) ist weitgehend erblich festgelegt und ändert sich im Leben kaum; eine Messung genügt meist.
+    source: EAS-Konsensus zu Lipoprotein(a) 2022
+    related: [lpa, prs_PGS003725]
+
+  - id: hba1c
+    label: HbA1c (Langzeit-Blutzucker)
+    unit: "%"
+    range: [3, 18]
+    bands:
+      - {below: 5.7, level: normal, label: normal}
+      - {below: 6.5, level: erhoeht, label: Vorstufe eines Diabetes (Prädiabetes)}
+      - {level: hoch, label: "im Bereich eines Diabetes – ärztlich abklären lassen"}
+    source: Kriterien der American Diabetes Association
+    related: [prs_PGS002308, t2d_tcf7l2]
+
+  - id: systolic
+    label: Blutdruck, oberer Wert (in Ruhe)
+    unit: mmHg
+    range: [70, 260]
+    bands:
+      - {below: 120, level: normal, label: optimal}
+      - {below: 130, level: normal, label: normal}
+      - {below: 140, level: info, label: hochnormal}
+      - {below: 160, level: erhoeht, label: Bluthochdruck Grad 1}
+      - {level: hoch, label: Bluthochdruck Grad 2 oder höher}
+    note: Aussagekräftig ist der Mittelwert mehrerer Messungen in Ruhe, nicht ein einzelner Wert.
+    source: Europäische Hypertonie-Leitlinie (ESC/ESH 2018)
+    related: [prs_PGS005350, prs_PGS003725, prs_PGS002724, prs_PGS005168]
+
+  - id: bmi
+    label: Body-Mass-Index
+    unit: kg/m²
+    range: [10, 70]
+    bands:
+      - {below: 18.5, level: info, label: Untergewicht}
+      - {below: 25, level: normal, label: Normalgewicht}
+      - {below: 30, level: info, label: Übergewicht}
+      - {level: erhoeht, label: Adipositas}
+    source: Einteilung der WHO
+    related: [prs_PGS000027, obesity_fto, prs_PGS002308]
+
+  - id: tsat
+    label: Transferrinsättigung
+    unit: "%"
+    range: [1, 100]
+    bands:
+      - {below: 45, level: normal, label: unauffällig}
+      - {level: erhoeht, label: "erhöht – auf Eisenüberladung abklären lassen"}
+    note: Erhöhte Werte sind der früheste Laborhinweis auf eine Hämochromatose.
+    source: EASL-Leitlinie Hämochromatose 2022
+    related: [hfe]
+
+  - id: ferritin
+    label: Ferritin
+    unit: µg/l
+    range: [1, 10000]
+    bands_by_sex:
+      männlich:
+        - {below: 300, level: normal, label: nicht erhöht}
+        - {level: erhoeht, label: erhöht}
+      weiblich:
+        - {below: 200, level: normal, label: nicht erhöht}
+        - {level: erhoeht, label: erhöht}
+    bands:
+      - {below: 200, level: normal, label: nicht erhöht}
+      - {below: 300, level: info, label: "für Frauen erhöht, für Männer nicht"}
+      - {level: erhoeht, label: erhöht}
+    note: Ferritin steigt auch bei Entzündungen, Lebererkrankungen und Übergewicht; allein beweist es keine Eisenüberladung.
+    source: EASL-Leitlinie Hämochromatose 2022
+    related: [hfe]
+
+  - id: smoking
+    label: Rauchen
+    unit: ""
+    choice: {0: "nein", 1: "ja"}
+    bands:
+      - {below: 0.5, level: normal, label: Nichtraucher}
+      - {level: erhoeht, label: "Raucher – der stärkste einzelne beeinflussbare Risikofaktor"}
+    source: ESC-Leitlinie Prävention 2021
+    related: [nicotine_chrna5, prs_PGS003725, amd]

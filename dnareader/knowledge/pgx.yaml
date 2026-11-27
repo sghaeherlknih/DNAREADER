@@ -1,0 +1,285 @@
+# Pharmakogenetik nach CPIC. Allele auf dem Plus-Strang von GRCh37.
+#
+# star_genes: Jede Variante definiert ein Star-Allel mit einem Aktivitätswert; das
+#   Referenz-Allel *1 zählt 1.0. Der Phänotyp ergibt sich aus der Summe beider Allele.
+#   `required: true` – fehlt die Variante, wird der Befund als nicht bestimmbar gemeldet.
+# rules: Einzelvarianten im Format der Regel-Engine (siehe traits.yaml).
+
+disclaimer: >-
+  Medikamente niemals eigenmächtig absetzen oder umdosieren. Die Ergebnisse sind Hinweise für
+  das Gespräch mit Ärztin, Arzt oder Apotheke; vor einer Therapieentscheidung sollte ein
+  klinischer pharmakogenetischer Test stehen.
+
+star_genes:
+  - id: cyp2c19
+    gene: CYP2C19
+    title: CYP2C19-Stoffwechsel
+    confidence: A
+    variants:
+      - {rsid: rs4244285, allele: "*2", ref: G, alt: A, value: 0, required: true}
+      - {rsid: rs4986893, allele: "*3", ref: G, alt: A, value: 0}
+      - {rsid: rs12248560, allele: "*17", ref: C, alt: T, value: 1.5, required: true}
+    phenotypes:
+      - {min: 0, max: 0, level: hoch, label: Langsamer Metabolisierer (Poor Metabolizer),
+         text: "Kaum CYP2C19-Aktivität. Clopidogrel wird nicht ausreichend aktiviert – laut CPIC sollte eine Alternative gewählt werden. Viele Antidepressiva und Protonenpumpenhemmer wirken stärker und länger."}
+      - {min: 1, max: 1.5, level: erhoeht, label: Intermediärer Metabolisierer,
+         text: "Verminderte CYP2C19-Aktivität. Clopidogrel wirkt schwächer; bei Stent oder akutem Koronarsyndrom empfiehlt CPIC eine Alternative."}
+      - {min: 2, max: 2, level: normal, label: Normaler Metabolisierer,
+         text: "Übliche CYP2C19-Aktivität; Standarddosierungen passen."}
+      - {min: 2.5, max: 2.5, level: info, label: Schneller Metabolisierer (Rapid Metabolizer),
+         text: "Leicht erhöhte CYP2C19-Aktivität. Protonenpumpenhemmer, Citalopram und Escitalopram können schwächer wirken."}
+      - {min: 3, max: 3, level: erhoeht, label: Ultraschneller Metabolisierer,
+         text: "Deutlich erhöhte CYP2C19-Aktivität. Protonenpumpenhemmer, Citalopram, Escitalopram und Voriconazol können unzureichend wirken."}
+    drugs: [Clopidogrel, Citalopram, Escitalopram, Sertralin, Amitriptylin, Omeprazol, Pantoprazol, Lansoprazol, Voriconazol]
+    sources:
+      - {label: "CPIC: CYP2C19 und Clopidogrel", url: "https://cpicpgx.org/guidelines/guideline-for-clopidogrel-and-cyp2c19/"}
+
+  - id: cyp2c9
+    gene: CYP2C9
+    title: CYP2C9-Stoffwechsel
+    confidence: A
+    variants:
+      - {rsid: rs1799853, allele: "*2", ref: C, alt: T, value: 0.5, required: true}
+      - {rsid: rs1057910, allele: "*3", ref: A, alt: C, value: 0, required: true}
+    phenotypes:
+      - {min: 0, max: 0.5, level: hoch, label: Langsamer Metabolisierer (Poor Metabolizer),
+         text: "Stark verminderte CYP2C9-Aktivität. Warfarin, Phenytoin und Siponimod brauchen deutlich niedrigere Dosen oder Alternativen; bestimmte Schmerzmittel (Celecoxib, Meloxicam, Piroxicam) bleiben länger im Körper."}
+      - {min: 1, max: 1.5, level: erhoeht, label: Intermediärer Metabolisierer,
+         text: "Verminderte CYP2C9-Aktivität. Bei Warfarin und Phenytoin sind niedrigere Dosen üblich; bei NSAR mit der niedrigsten wirksamen Dosis beginnen."}
+      - {min: 2, max: 2, level: normal, label: Normaler Metabolisierer,
+         text: "Übliche CYP2C9-Aktivität; Standarddosierungen passen."}
+    drugs: [Warfarin, Phenprocoumon, Phenytoin, Celecoxib, Ibuprofen, Meloxicam, Piroxicam, Fluvastatin, Siponimod]
+    notes:
+      - Phenprocoumon (Marcumar) hängt weniger stark von CYP2C9 ab als Warfarin.
+    sources:
+      - {label: "CPIC: CYP2C9 und NSAR", url: "https://cpicpgx.org/guidelines/cpic-guideline-for-nsaids-based-on-cyp2c9-genotype/"}
+
+  - id: tpmt
+    gene: TPMT
+    title: TPMT (Thiopurine)
+    confidence: A
+    rare: true
+    variants:
+      - {rsid: rs1800462, allele: "*2", ref: C, alt: G, value: 0}
+      - {rsid: rs1800460, allele: "*3B", ref: C, alt: T, value: 0, required: true}
+      - {rsid: rs1142345, allele: "*3C", ref: T, alt: C, value: 0, required: true}
+    combos:
+      - {parts: ["*3B", "*3C"], allele: "*3A", value: 0}
+    phenotypes:
+      - {min: 0, max: 0, level: hoch, label: Langsamer Metabolisierer (Poor Metabolizer),
+         text: "Keine TPMT-Aktivität. Thiopurine in Standarddosis können lebensbedrohliche Knochenmarkschäden auslösen; CPIC empfiehlt eine drastische Dosisreduktion oder Alternativen."}
+      - {min: 1, max: 1, level: erhoeht, label: Intermediärer Metabolisierer,
+         text: "Verminderte TPMT-Aktivität. Bei Thiopurinen empfiehlt CPIC eine reduzierte Startdosis."}
+      - {min: 2, max: 2, level: normal, label: Normaler Metabolisierer,
+         text: "Übliche TPMT-Aktivität."}
+    drugs: [Azathioprin, Mercaptopurin, Tioguanin]
+    sources:
+      - {label: "CPIC: TPMT/NUDT15 und Thiopurine", url: "https://cpicpgx.org/guidelines/guideline-for-thiopurines-and-tpmt/"}
+
+  - id: dpyd
+    gene: DPYD
+    title: DPYD (Fluoropyrimidine)
+    confidence: A
+    rare: true
+    variants:
+      - {rsid: rs3918290, allele: "*2A", ref: C, alt: T, value: 0, required: true}
+      - {rsid: rs55886062, allele: "*13", ref: A, alt: C, value: 0}
+      - {rsid: rs67376798, allele: "c.2846A>T", ref: T, alt: A, value: 0.5}
+      - {rsid: rs56038477, allele: "HapB3", ref: C, alt: T, value: 0.5}
+    phenotypes:
+      - {min: 0, max: 0.5, level: hoch, label: Langsamer Metabolisierer (Poor Metabolizer),
+         text: "Kaum DPD-Aktivität. Fluoropyrimidine in Standarddosis können tödliche Nebenwirkungen auslösen und sollten vermieden werden."}
+      - {min: 1, max: 1.5, level: hoch, label: Intermediärer Metabolisierer,
+         text: "Verminderte DPD-Aktivität. Bei 5-Fluorouracil und Capecitabin empfiehlt CPIC etwa die halbe Startdosis. Vor einer Chemotherapie unbedingt dem Behandlungsteam mitteilen."}
+      - {min: 2, max: 2, level: normal, label: Normaler Metabolisierer,
+         text: "Keine der vier geprüften DPYD-Varianten. In der EU wird vor einer Fluoropyrimidin-Therapie ohnehin ein klinischer DPD-Test empfohlen."}
+    drugs: [5-Fluorouracil, Capecitabin, Tegafur]
+    sources:
+      - {label: "CPIC: DPYD und Fluoropyrimidine", url: "https://cpicpgx.org/guidelines/guideline-for-fluoropyrimidines-and-dpyd/"}
+
+  - id: nudt15
+    gene: NUDT15
+    title: NUDT15 (Thiopurine)
+    confidence: A
+    rare: true
+    variants:
+      - {rsid: rs116855232, allele: "*3", ref: C, alt: T, value: 0, required: true}
+    phenotypes:
+      - {min: 0, max: 0, level: hoch, label: Langsamer Metabolisierer (Poor Metabolizer),
+         text: "Keine NUDT15-Aktivität. Thiopurine in Standarddosis sind hoch toxisch; CPIC empfiehlt eine drastische Dosisreduktion oder Alternativen."}
+      - {min: 1, max: 1, level: erhoeht, label: Intermediärer Metabolisierer,
+         text: "Verminderte NUDT15-Aktivität. Bei Thiopurinen empfiehlt CPIC eine reduzierte Startdosis."}
+      - {min: 2, max: 2, level: normal, label: Normaler Metabolisierer,
+         text: "Übliche NUDT15-Aktivität."}
+    drugs: [Azathioprin, Mercaptopurin, Tioguanin]
+    sources:
+      - {label: "CPIC: TPMT/NUDT15 und Thiopurine", url: "https://cpicpgx.org/guidelines/guideline-for-thiopurines-and-tpmt/"}
+
+rules:
+  - id: vkorc1
+    title: VKORC1 (Empfindlichkeit für Vitamin-K-Antagonisten)
+    category: pharma
+    gene: VKORC1
+    confidence: A
+    variants: [{rsid: rs9923231, name: "−1639G>A", ref: C, alt: T}]
+    drugs: [Warfarin, Phenprocoumon, Acenocoumarol]
+    outcomes:
+      "0":
+        level: normal
+        summary: Übliche Empfindlichkeit – Standard- bis höherer Dosisbedarf.
+        detail: Keine Kopie der empfindlich machenden Variante.
+      "1":
+        level: info
+        summary: Erhöhte Empfindlichkeit – im Mittel niedrigerer Dosisbedarf.
+        detail: Eine Kopie der Variante senkt die VKORC1-Bildung; Vitamin-K-Antagonisten wirken stärker.
+      "2":
+        level: erhoeht
+        summary: Hohe Empfindlichkeit – deutlich niedrigerer Dosisbedarf.
+        detail: Zwei Kopien der Variante. Bei Standarddosierung droht eine Überantikoagulation; die Einstellung sollte vorsichtig beginnen.
+    sources:
+      - {label: "CPIC: Warfarin", url: "https://cpicpgx.org/guidelines/guideline-for-warfarin-and-cyp2c9-and-vkorc1/"}
+
+  - id: slco1b1
+    title: SLCO1B1 (Statin-Muskelbeschwerden)
+    category: pharma
+    gene: SLCO1B1
+    confidence: A
+    variants: [{rsid: rs4149056, name: "*5 (V174A)", ref: T, alt: C}]
+    drugs: [Simvastatin, Atorvastatin, Rosuvastatin, Pravastatin, Pitavastatin, Lovastatin]
+    outcomes:
+      "0":
+        level: normal
+        summary: Normale Transporterfunktion.
+        detail: Kein erhöhtes genetisches Risiko für Statin-Muskelbeschwerden an diesem Gen.
+      "1":
+        level: info
+        summary: Verminderte Transporterfunktion – erhöhtes Risiko für Muskelbeschwerden unter Simvastatin.
+        detail: Statine werden langsamer in die Leber aufgenommen. CPIC empfiehlt, hohe Simvastatin-Dosen zu meiden oder ein anderes Statin zu wählen.
+        risk:
+          - {label: "Odds Ratio Myopathie unter Simvastatin 80 mg", value: "≈ 4,5"}
+      "2":
+        level: erhoeht
+        summary: Schlechte Transporterfunktion – deutlich erhöhtes Risiko für Muskelbeschwerden unter Statinen.
+        detail: CPIC empfiehlt, Simvastatin zu meiden und andere Statine niedrig zu dosieren (z. B. Rosuvastatin bis 20 mg, Atorvastatin bis 20 mg).
+        risk:
+          - {label: "Odds Ratio Myopathie unter Simvastatin 80 mg", value: "≈ 17"}
+    sources:
+      - {label: "CPIC: Statine", url: "https://cpicpgx.org/guidelines/cpic-guideline-for-statins/"}
+      - {label: "Link et al. 2008 (SEARCH), N Engl J Med", url: "https://pubmed.ncbi.nlm.nih.gov/18650507/"}
+
+  - id: cyp3a5
+    title: CYP3A5 (Tacrolimus)
+    category: pharma
+    gene: CYP3A5
+    confidence: A
+    variants: [{rsid: rs776746, name: "*3", ref: T, alt: C}]
+    drugs: [Tacrolimus]
+    outcomes:
+      "2":
+        level: normal
+        summary: "*3/*3 – kein aktives CYP3A5 (bei Europäern der Normalfall)."
+        detail: Standarddosierung von Tacrolimus ist auf diesen Genotyp ausgelegt.
+      "1":
+        level: info
+        summary: "*1/*3 – CYP3A5 wird gebildet (intermediärer Metabolisierer)."
+        detail: Tacrolimus wird schneller abgebaut; CPIC empfiehlt eine 1,5- bis 2-fach höhere Startdosis.
+      "0":
+        level: info
+        summary: "*1/*1 – volle CYP3A5-Aktivität."
+        detail: Tacrolimus wird deutlich schneller abgebaut; CPIC empfiehlt eine 1,5- bis 2-fach höhere Startdosis.
+    sources:
+      - {label: "CPIC: CYP3A5 und Tacrolimus", url: "https://cpicpgx.org/guidelines/guideline-for-tacrolimus-and-cyp3a5/"}
+
+  - id: ugt1a1
+    title: UGT1A1 (Morbus Meulengracht, Irinotecan, Atazanavir)
+    category: pharma
+    gene: UGT1A1
+    confidence: B
+    variants: [{rsid: rs887829, name: "*80 (Marker für *28)", ref: C, alt: T}]
+    drugs: [Irinotecan, Atazanavir]
+    outcomes:
+      "0":
+        level: normal
+        summary: Normale UGT1A1-Aktivität wahrscheinlich.
+        detail: Kein Hinweis auf die *28-Variante.
+      "1":
+        level: info
+        summary: Eine Kopie der verminderten Variante – leicht reduzierte Aktivität.
+        detail: Meist ohne Bedeutung.
+      "2":
+        level: erhoeht
+        summary: Zwei Kopien – verminderte UGT1A1-Aktivität (Morbus Meulengracht/Gilbert wahrscheinlich).
+        detail: Harmlos erhöhtes Bilirubin, teils mit leichter Gelbfärbung der Augen bei Fasten oder Infekten. Unter Irinotecan ist das Risiko schwerer Nebenwirkungen erhöht, Atazanavir führt häufiger zu Gelbsucht.
+    notes:
+      - Bestimmt über einen Marker-SNP, der bei Europäern eng mit UGT1A1*28 gekoppelt ist.
+    sources:
+      - {label: "CPIC: UGT1A1 und Atazanavir", url: "https://cpicpgx.org/guidelines/guideline-for-atazanavir-and-ugt1a1/"}
+
+  - id: cyp2b6
+    title: CYP2B6 (Efavirenz)
+    category: pharma
+    gene: CYP2B6
+    confidence: B
+    variants: [{rsid: rs3745274, name: "516G>T (*6/*9)", ref: G, alt: T}]
+    drugs: [Efavirenz, Methadon, Bupropion]
+    outcomes:
+      "0":
+        level: normal
+        summary: Normale CYP2B6-Aktivität an dieser Stelle.
+        detail: Die häufigste funktionsmindernde Variante liegt nicht vor.
+      "1":
+        level: info
+        summary: Intermediärer Metabolisierer.
+        detail: Efavirenz-Spiegel liegen im Mittel höher; CPIC erwägt eine Dosisreduktion.
+      "2":
+        level: erhoeht
+        summary: Langsamer Metabolisierer.
+        detail: Deutlich höhere Efavirenz-Spiegel mit mehr Nebenwirkungen am Nervensystem; CPIC empfiehlt eine reduzierte Dosis.
+    sources:
+      - {label: "CPIC: CYP2B6 und Efavirenz", url: "https://cpicpgx.org/guidelines/cpic-guideline-for-efavirenz-based-on-cyp2b6-genotype/"}
+
+  - id: hla_b5701
+    title: HLA-B*57:01 (Abacavir-Überempfindlichkeit)
+    category: pharma
+    gene: HLA-B
+    confidence: B
+    variants: [{rsid: rs2395029, name: "B*57:01-Marker", ref: T, alt: G}]
+    drugs: [Abacavir, Flucloxacillin]
+    outcomes:
+      "0":
+        level: normal
+        summary: Wahrscheinlich kein HLA-B*57:01.
+        detail: Das Risiko einer Abacavir-Überempfindlichkeitsreaktion ist gering. Vor einer Abacavir-Therapie wird trotzdem immer ein klinischer HLA-Test gemacht.
+      "*":
+        level: hoch
+        summary: Wahrscheinlich Träger von HLA-B*57:01 – Abacavir meiden.
+        detail: Etwa die Hälfte der Träger entwickelt unter Abacavir eine schwere Überempfindlichkeitsreaktion; das Medikament ist bei Trägern kontraindiziert. Auch das Risiko einer Leberschädigung durch Flucloxacillin ist erhöht.
+    notes:
+      - Schätzung über einen Marker-SNP, keine vollwertige HLA-Typisierung.
+    sources:
+      - {label: "CPIC: HLA-B und Abacavir", url: "https://cpicpgx.org/guidelines/guideline-for-abacavir-and-hla-b/"}
+
+  - id: cyp2d6_star4
+    title: CYP2D6 (eingeschränkt beurteilbar)
+    category: pharma
+    gene: CYP2D6
+    confidence: C
+    variants: [{rsid: rs3892097, name: "*4", ref: C, alt: T}]
+    drugs: [Codein, Tramadol, Tamoxifen, Metoprolol, Amitriptylin, Paroxetin, Venlafaxin, Atomoxetin, Ondansetron]
+    outcomes:
+      "0":
+        level: info
+        summary: Kein *4-Allel – Metabolisierer-Typ aus Chip-Daten nicht sicher bestimmbar.
+        detail: Das häufigste funktionslose Allel liegt nicht vor. Ein normaler Stoffwechsel ist wahrscheinlich, aber nicht gesichert.
+      "1":
+        level: info
+        summary: Ein *4-Allel – wahrscheinlich intermediärer bis normaler Metabolisierer.
+        detail: Eine von zwei Genkopien ist funktionslos. Codein und Tramadol können schwächer wirken.
+      "2":
+        level: erhoeht
+        summary: Zwei *4-Allele – wahrscheinlich langsamer Metabolisierer (Poor Metabolizer).
+        detail: Codein und Tramadol wirken kaum, Tamoxifen wird schlechter aktiviert; viele Antidepressiva und Betablocker erreichen höhere Spiegel. Vor entsprechenden Therapien klinisch testen lassen.
+    notes:
+      - CYP2D6 hat über 100 Allele sowie Gen-Deletionen und -Verdopplungen, die ein SNP-Chip nicht erfasst. Verlässlich ist nur ein klinischer Test.
+    sources:
+      - {label: "CPIC: CYP2D6 und Opioide", url: "https://cpicpgx.org/guidelines/guideline-for-codeine-and-cyp2d6/"}

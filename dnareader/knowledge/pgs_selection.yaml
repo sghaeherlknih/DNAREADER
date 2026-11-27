@@ -1,0 +1,196 @@
+# Polygene Risikoscores aus dem PGS Catalog (https://www.pgscatalog.org).
+# or_per_sd: veröffentlichte Effektstärke je Standardabweichung des Scores in einer
+#   europäischen Validierungskohorte (Quelle in or_source). Mit Chip-Daten plus Imputation
+#   fällt die Trennschärfe eher etwas geringer aus – die Risikoangaben sind Näherungen.
+# lifetime_risk: durchschnittliches Lebenszeitrisiko, auf das der Score umgerechnet wird.
+# sex: Score nur für dieses genetische Geschlecht auswerten.
+# category: Bereich der Oberfläche (Standard: gesundheit).
+# neutral: Merkmal ohne „gut“ und „schlecht“ – keine Warnstufe.
+scores:
+  - id: PGS003725
+    title: Koronare Herzkrankheit
+    trait: Herzinfarkt und Verengung der Herzkranzgefäße
+    or_per_sd: 1.72
+    or_source: "Patel et al. 2023, externe europäische Validierung"
+    lifetime_risk: {männlich: 0.49, weiblich: 0.32}
+    lifetime_source: {label: "Lloyd-Jones et al. 1999, Lancet", url: "https://pubmed.ncbi.nlm.nih.gov/10023892/"}
+    source: {label: "Patel et al. 2023, Nat Med", url: "https://pubmed.ncbi.nlm.nih.gov/37414900/"}
+    advice: Die klassischen Risikofaktoren (Rauchen, Blutdruck, LDL-Cholesterin, Diabetes, Bewegung) wirken unabhängig vom Score und lassen sich beeinflussen.
+
+  - id: PGS002308
+    title: Typ-2-Diabetes
+    trait: Typ-2-Diabetes
+    or_per_sd: 1.96
+    or_source: "Ge et al. 2022, europäische Validierung"
+    lifetime_risk: {männlich: 0.33, weiblich: 0.39}
+    lifetime_source: {label: "Narayan et al. 2003, JAMA (USA)", url: "https://pubmed.ncbi.nlm.nih.gov/14532317/"}
+    source: {label: "Ge et al. 2022, Genome Med", url: "https://pubmed.ncbi.nlm.nih.gov/35765100/"}
+    advice: Körpergewicht und Bewegung beeinflussen das Risiko stärker als der Score.
+
+  - id: PGS002724
+    title: Ischämischer Schlaganfall
+    trait: Schlaganfall durch Gefäßverschluss
+    or_per_sd: 1.19
+    or_source: "Mishra et al. 2022, europäische Validierung"
+    lifetime_risk: {männlich: 0.25, weiblich: 0.25}
+    lifetime_source: {label: "Feigin et al. (GBD) 2018, N Engl J Med", url: "https://pubmed.ncbi.nlm.nih.gov/30575491/"}
+    source: {label: "Mishra et al. 2022, Nature", url: "https://pubmed.ncbi.nlm.nih.gov/36180795/"}
+    advice: Der Score trennt nur schwach. Blutdruck ist der wichtigste beeinflussbare Faktor.
+
+  - id: PGS000027
+    title: Body-Mass-Index
+    trait: Veranlagung zu höherem Körpergewicht
+    quantitative: true
+    source: {label: "Khera et al. 2019, Cell", url: "https://pubmed.ncbi.nlm.nih.gov/31002795/"}
+    advice: Im obersten Zehntel des Scores liegt das Gewicht im Mittel etwa 13 kg über dem untersten Zehntel; Ernährung und Bewegung bleiben entscheidend.
+
+  - id: PGS000004
+    title: Brustkrebs
+    trait: Brustkrebs
+    sex: weiblich
+    sensitive_topic: krebs
+    or_per_sd: 1.59
+    or_source: "Mavaddat et al. 2019, prospektive europäische Kohorten"
+    lifetime_risk: {weiblich: 0.125}
+    lifetime_source: {label: "SEER Cancer Stat Facts (USA)", url: "https://seer.cancer.gov/statfacts/html/breast.html"}
+    source: {label: "Mavaddat et al. 2019, Am J Hum Genet", url: "https://pubmed.ncbi.nlm.nih.gov/30554720/"}
+    advice: Der Score erfasst nur häufige Varianten und sagt nichts über seltene Hochrisiko-Gene wie BRCA1/2.
+
+  - id: PGS000662
+    title: Prostatakrebs
+    trait: Prostatakrebs
+    sex: männlich
+    sensitive_topic: krebs
+    or_per_sd: 2.04
+    or_source: "Plym et al. 2021, europäische Kohorte"
+    lifetime_risk: {männlich: 0.125}
+    lifetime_source: {label: "SEER Cancer Stat Facts (USA)", url: "https://seer.cancer.gov/statfacts/html/prost.html"}
+    source: {label: "Conti et al. 2021, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/33398198/"}
+    advice: Ein hoher Score kann ein Argument für ein früheres Gespräch über Früherkennung sein.
+
+  - id: PGS000765
+    title: Darmkrebs
+    trait: Darmkrebs
+    sensitive_topic: krebs
+    or_per_sd: 1.65
+    or_source: "Fahed et al. 2020, europäische Kohorte"
+    lifetime_risk: {männlich: 0.045, weiblich: 0.04}
+    lifetime_source: {label: "SEER Cancer Stat Facts (USA)", url: "https://seer.cancer.gov/statfacts/html/colorect.html"}
+    source: {label: "Huyghe et al. 2019, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/30510241/"}
+    advice: Die Darmkrebs-Früherkennung (Stuhltest, Darmspiegelung) senkt das Risiko unabhängig vom Score deutlich.
+
+  - id: PGS000334
+    title: Alzheimer-Demenz (polygen, einschließlich APOE)
+    trait: Alzheimer-Demenz im höheren Alter
+    sensitive_topic: alzheimer
+    or_per_sd: 1.93
+    or_source: "Liu et al. 2024, europäische Kohorte"
+    lifetime_risk: {männlich: 0.11, weiblich: 0.14}
+    lifetime_source: {label: "Genin et al. 2011, Mol Psychiatry", url: "https://pubmed.ncbi.nlm.nih.gov/21556001/"}
+    source: {label: "Zhang et al. 2020, Nat Commun", url: "https://pubmed.ncbi.nlm.nih.gov/32968074/"}
+    advice: Der Score besteht aus wenigen Varianten und wird vom APOE-Genotyp dominiert; siehe den APOE-Befund.
+
+  # ---- Weitere Erkrankungen: nur Perzentil, keine Umrechnung in ein Lebenszeitrisiko ----
+  - id: PGS005168
+    title: Vorhofflimmern
+    trait: Vorhofflimmern
+    source: {label: "Roselli et al. 2025, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/40050429/"}
+    advice: Bluthochdruck, Übergewicht und Alkohol sind die wichtigsten beeinflussbaren Auslöser.
+
+  - id: PGS003332
+    title: Venöse Thrombose und Lungenembolie
+    trait: venöse Thromboembolie
+    source: {label: "Ghouse et al. 2023, Nat Genet", url: "https://pubmed.ncbi.nlm.nih.gov/36658437/"}
+    advice: Der Score ergänzt die Einzelbefunde zu Faktor-V-Leiden und Prothrombin; er enthält deren Effekt bereits teilweise.
+
+  - id: PGS001787
+    title: Asthma
+    trait: Asthma
+    source: {label: "Wang et al. 2023, Cell Genom", url: "https://pubmed.ncbi.nlm.nih.gov/36777179/"}
+
+  - id: PGS005309
+    title: Schuppenflechte
+    trait: Schuppenflechte (Psoriasis)
+    source: {label: "Saklatvala et al. 2025, Genome Med", url: "https://pubmed.ncbi.nlm.nih.gov/41408349/"}
+
+  - id: PGS002726
+    title: Multiple Sklerose
+    trait: Multiple Sklerose
+    source: {label: "Shams et al. 2022, Brain", url: "https://pubmed.ncbi.nlm.nih.gov/35253861/"}
+    advice: Die Erkrankung ist selten; auch im obersten Zehntel des Scores erkrankt nur ein sehr kleiner Teil.
+
+  - id: PGS002769
+    title: Rheumatoide Arthritis
+    trait: rheumatoide Arthritis (seropositiv)
+    source: {label: "Mars et al. 2022, Am J Hum Genet", url: "https://pubmed.ncbi.nlm.nih.gov/36347255/"}
+    advice: Rauchen ist der wichtigste beeinflussbare Risikofaktor.
+
+  - id: PGS012555
+    title: Typ-1-Diabetes
+    trait: Typ-1-Diabetes
+    source: {label: "Jumentier et al. 2026, Diabetologia", url: "https://pubmed.ncbi.nlm.nih.gov/41795035/"}
+    advice: Typ-1-Diabetes beginnt meist in Kindheit oder Jugend; im Erwachsenenalter sagt der Score wenig.
+
+  - id: PGS001797
+    title: Grüner Star
+    trait: Offenwinkelglaukom
+    source: {label: "Wang et al. 2023, Cell Genom", url: "https://pubmed.ncbi.nlm.nih.gov/36777179/"}
+    advice: Die Augeninnendruck-Messung beim Augenarzt erkennt ein Glaukom, bevor Schäden entstehen.
+
+  - id: PGS002762
+    title: Gicht
+    trait: Gicht
+    source: {label: "Mars et al. 2022, Am J Hum Genet", url: "https://pubmed.ncbi.nlm.nih.gov/36347255/"}
+
+  - id: PGS004886
+    title: Schwarzer Hautkrebs
+    trait: Melanom
+    sensitive_topic: krebs
+    source: {label: "Jermy et al. 2024, Nat Commun", url: "https://pubmed.ncbi.nlm.nih.gov/38866767/"}
+    advice: Sonnenschutz und Hautkrebs-Screening wirken unabhängig vom Score.
+
+  # ---- Messgrößen: Neigung zu höheren oder niedrigeren Werten ----
+  - id: PGS004095
+    title: Körpergröße
+    trait: Körpergröße
+    neutral: true
+    source: {label: "Monti et al. 2024, Am J Hum Genet", url: "https://pubmed.ncbi.nlm.nih.gov/38908374/"}
+    advice: Die Körpergröße ist das am besten vorhersagbare Merkmal; der Score erklärt dennoch nur einen Teil.
+
+  - id: PGS003873
+    title: LDL-Cholesterin
+    trait: Neigung zu höherem LDL-Cholesterin
+    source: {label: "Shim et al. 2023, Nat Commun", url: "https://pubmed.ncbi.nlm.nih.gov/37852978/"}
+    advice: Der gemessene Wert zählt; siehe „Eigene Messwerte“.
+
+  - id: PGS003986
+    title: HDL-Cholesterin
+    trait: Neigung zu höherem HDL-Cholesterin
+    neutral: true
+    source: {label: "Monti et al. 2024, Am J Hum Genet", url: "https://pubmed.ncbi.nlm.nih.gov/38908374/"}
+
+  - id: PGS003148
+    title: Triglyzeride
+    trait: Neigung zu höheren Triglyzeriden
+    source: {label: "Ma et al. 2022, Am J Hum Genet", url: "https://pubmed.ncbi.nlm.nih.gov/36152628/"}
+
+  - id: PGS005350
+    title: Blutdruck (oberer Wert)
+    trait: Neigung zu höherem systolischem Blutdruck
+    source: {label: "Øvretveit et al. 2024, Eur J Prev Cardiol", url: "https://pubmed.ncbi.nlm.nih.gov/38007706/"}
+    advice: Der gemessene Wert zählt; siehe „Eigene Messwerte“.
+
+  # ---- Merkmale ----
+  - id: PGS003558
+    title: Erblicher Haarausfall
+    trait: erblichen Haarausfall bei Männern (androgenetische Alopezie)
+    category: merkmale
+    sex: männlich
+    neutral: true
+    source: {label: "Ding et al. 2023, Nature", url: "https://pubmed.ncbi.nlm.nih.gov/37198491/"}
+    advice: Ein höheres Perzentil bedeutet eine stärkere Neigung zu Geheimratsecken und lichtem Scheitel. In der UK Biobank erklärt der Score bei europäischen Männern rund ein Fünftel der Unterschiede im Haarausfall-Muster – für einen polygenen Score viel, für eine Vorhersage im Einzelfall zu wenig; das Alter spielt die größte Rolle. Der Score enthält nur die Chromosomen 1 bis 22. Der Abschnitt mit dem größten Einzeleffekt liegt auf dem X-Chromosom und steht als eigener Befund daneben.
+
+  - id: PGS004091
+    title: Harnsäure
+    trait: Neigung zu höherer Harnsäure
+    source: {label: "Monti et al. 2024, Am J Hum Genet", url: "https://pubmed.ncbi.nlm.nih.gov/38908374/"}

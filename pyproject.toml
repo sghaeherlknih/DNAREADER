@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dnareader"
+version = "0.1.0"
+description = "Lokale Auswertung von MyHeritage-DNA-Rohdaten"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "duckdb",
+    "numpy",
+    "typer",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+
+[project.scripts]
+dnareader = "dnareader.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["dnareader*"]
+
+[tool.setuptools.package-data]
+dnareader = ["knowledge/*.yaml", "knowledge/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

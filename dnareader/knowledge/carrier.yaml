@@ -1,0 +1,285 @@
+# Anlageträger-Status und klinisch etablierte Einzelvarianten.
+# Allele auf dem Plus-Strang von GRCh37; `alt` ist die krankheitsrelevante Variante.
+# Indels sind als I (Insertion/unverändert lang) und D (Deletion) verschlüsselt.
+rules:
+  - id: hfe
+    title: Hereditäre Hämochromatose (HFE)
+    category: gesundheit
+    gene: HFE
+    confidence: A
+    variants:
+      - {rsid: rs1800562, name: C282Y, ref: G, alt: A}
+      - {rsid: rs1799945, name: H63D, ref: C, alt: G}
+    implausible: ["1/2", "2/1", "2/2"]
+    outcomes:
+      "2/*":
+        level: hoch
+        summary: C282Y homozygot – der klassische Hämochromatose-Genotyp.
+        detail: Eisen kann sich über Jahrzehnte in Organen anreichern. Die Erkrankung ist gut behandelbar (Aderlass), wenn sie rechtzeitig erkannt wird. Ferritin und Transferrinsättigung beim Hausarzt bestimmen lassen.
+        risk:
+          - {label: "Eisenüberladungs-Erkrankung bei Männern", value: "etwa 28 %"}
+          - {label: "Eisenüberladungs-Erkrankung bei Frauen", value: "etwa 1 %"}
+      "1/1":
+        level: erhoeht
+        summary: C282Y und H63D je einmal (compound-heterozygot).
+        detail: Leicht erhöhtes Risiko für erhöhte Eisenwerte; eine klinische Hämochromatose entwickelt sich selten (wenige Prozent). Eine einmalige Kontrolle von Ferritin und Transferrinsättigung ist sinnvoll.
+      "1/0":
+        level: info
+        summary: Anlageträger für C282Y.
+        detail: Etwa jeder zehnte Nordeuropäer. Für die eigene Gesundheit in der Regel ohne Bedeutung; relevant für die Familienplanung, wenn die Partnerin oder der Partner ebenfalls Träger ist.
+      "0/2":
+        level: info
+        summary: H63D homozygot.
+        detail: Meist ohne Folgen; leicht erhöhte Eisenwerte sind möglich.
+      "0/1":
+        level: normal
+        summary: Anlageträger für H63D.
+        detail: Sehr häufig (rund jeder Vierte) und ohne gesundheitliche Bedeutung.
+      "0/0":
+        level: normal
+        summary: Keine der beiden HFE-Hauptvarianten.
+        detail: Die klassische HFE-Hämochromatose ist damit sehr unwahrscheinlich.
+    sources:
+      - {label: "Allen et al. 2008, N Engl J Med", url: "https://pubmed.ncbi.nlm.nih.gov/18199861/"}
+
+  - id: f5_leiden
+    title: Faktor-V-Leiden (Thromboseneigung)
+    category: gesundheit
+    gene: F5
+    confidence: A
+    variants: [{rsid: rs6025, name: "Leiden (R506Q)", ref: C, alt: T}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Kein Faktor-V-Leiden.
+        detail: Die häufigste erbliche Thromboseneigung liegt nicht vor.
+      "1":
+        level: erhoeht
+        summary: Faktor-V-Leiden heterozygot – Thromboserisiko etwa 3- bis 5-fach.
+        detail: Etwa 5 % der Europäer. Die meisten Träger bekommen nie eine Thrombose. Wichtig ist der Befund in Risikosituationen – östrogenhaltige Verhütung, Schwangerschaft, Operationen, lange Immobilität. Vor solchen Situationen ärztlich ansprechen.
+        risk:
+          - {label: "Relatives Risiko venöse Thrombose", value: "≈ 3–5"}
+          - {label: "Lebenszeitrisiko venöse Thrombose", value: "etwa 5–10 %"}
+      "2":
+        level: hoch
+        summary: Faktor-V-Leiden homozygot – Thromboserisiko stark erhöht.
+        detail: Das Risiko liegt je nach Studie beim 10- bis 80-Fachen. Eine Beratung in einer Gerinnungsambulanz ist sinnvoll, besonders vor östrogenhaltiger Verhütung, Schwangerschaft oder Operationen.
+        risk:
+          - {label: "Relatives Risiko venöse Thrombose", value: "≈ 10–80"}
+    sources:
+      - {label: "Kujovich 2011, Genet Med", url: "https://pubmed.ncbi.nlm.nih.gov/21116184/"}
+
+  - id: f2_prothrombin
+    title: Prothrombin-Mutation G20210A (Thromboseneigung)
+    category: gesundheit
+    gene: F2
+    confidence: A
+    variants: [{rsid: rs1799963, name: G20210A, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Keine Prothrombin-Mutation.
+        detail: Die zweithäufigste erbliche Thromboseneigung liegt nicht vor.
+      "1":
+        level: erhoeht
+        summary: Prothrombin-Mutation heterozygot – Thromboserisiko etwa 2- bis 3-fach.
+        detail: Etwa 2 % der Europäer. Relevant vor allem zusammen mit weiteren Risikofaktoren (östrogenhaltige Verhütung, Schwangerschaft, Operationen, Faktor-V-Leiden).
+        risk:
+          - {label: "Relatives Risiko venöse Thrombose", value: "≈ 2–3"}
+      "2":
+        level: hoch
+        summary: Prothrombin-Mutation homozygot – deutlich erhöhtes Thromboserisiko.
+        detail: Sehr selten. Eine Beratung in einer Gerinnungsambulanz ist sinnvoll.
+    rare: true
+    sources:
+      - {label: "Poort et al. 1996, Blood", url: "https://pubmed.ncbi.nlm.nih.gov/8916933/"}
+
+  - id: serpina1
+    title: Alpha-1-Antitrypsin-Mangel (SERPINA1)
+    category: gesundheit
+    gene: SERPINA1
+    confidence: A
+    variants:
+      - {rsid: rs28929474, name: "Z-Allel", ref: C, alt: T}
+      - {rsid: rs17580, name: "S-Allel", ref: T, alt: A}
+    implausible: ["1/2", "2/1", "2/2"]
+    outcomes:
+      "2/*":
+        level: hoch
+        summary: ZZ – schwerer Alpha-1-Antitrypsin-Mangel.
+        detail: Stark erhöhtes Risiko für ein Lungenemphysem (besonders bei Rauchern) und für Lebererkrankungen. Rauchen unbedingt vermeiden; den AAT-Spiegel bestimmen lassen und pneumologisch vorstellen.
+      "1/1":
+        level: erhoeht
+        summary: SZ – mäßiger Alpha-1-Antitrypsin-Mangel.
+        detail: Erhöhtes Emphysemrisiko vor allem bei Rauchern. AAT-Spiegel bestimmen lassen; nicht rauchen.
+      "1/0":
+        level: info
+        summary: MZ – Anlageträger für das Z-Allel.
+        detail: Etwa 2–3 % der Europäer. Leicht verminderter AAT-Spiegel; bei Rauchern etwas höheres Risiko für COPD. Relevant für die Familienplanung.
+      "0/2":
+        level: info
+        summary: SS – leicht verminderter AAT-Spiegel.
+        detail: In der Regel ohne Krankheitswert.
+      "0/1":
+        level: normal
+        summary: MS – Anlageträger für das S-Allel.
+        detail: Häufig und ohne gesundheitliche Bedeutung.
+      "0/0":
+        level: normal
+        summary: Weder Z- noch S-Allel.
+        detail: Die beiden häufigsten Mangel-Varianten liegen nicht vor.
+    notes:
+      - Das S-Allel ist ein A/T-Austausch und damit strangsymmetrisch; die Zuordnung setzt die Plus-Strang-Angabe der Datei voraus.
+    sources:
+      - {label: "Stoller & Aboussouan 2012, Am J Respir Crit Care Med", url: "https://pubmed.ncbi.nlm.nih.gov/21960536/"}
+
+  - id: cftr
+    title: Mukoviszidose (CFTR) – Anlageträger
+    category: gesundheit
+    gene: CFTR
+    confidence: A
+    kind: panel
+    rare: true
+    variants:
+      - {rsid: rs113993960, name: F508del, ref: I, alt: D}
+      - {rsid: rs75527207, name: G551D, ref: G, alt: A}
+      - {rsid: rs113993959, name: G542X, ref: G, alt: T}
+      - {rsid: rs80034486, name: N1303K, ref: C, alt: G}
+      - {rsid: rs77010898, name: W1282X, ref: G, alt: A}
+      - {rsid: rs74597325, name: R553X, ref: C, alt: T}
+      - {rsid: rs78655421, name: R117H, ref: G, alt: A}
+      - {rsid: rs78756941, name: "621+1G>T", ref: G, alt: T}
+    panel:
+      none:
+        level: normal
+        summary: Keine der geprüften CFTR-Varianten gefunden.
+        detail: Das senkt die Wahrscheinlichkeit, Anlageträger zu sein, schließt es aber nicht aus – es sind über 2.000 CFTR-Varianten bekannt, geprüft werden nur die häufigsten.
+      one:
+        level: info
+        summary: Anlageträger für Mukoviszidose (eine CFTR-Variante).
+        detail: Etwa jeder 25. Europäer ist Träger. Für die eigene Gesundheit ohne Bedeutung. Für die Familienplanung relevant – ist die Partnerin oder der Partner ebenfalls Träger, liegt das Risiko je Kind bei 25 %.
+      many:
+        level: hoch
+        summary: Zwei CFTR-Varianten gefunden.
+        detail: Liegen beide auf verschiedenen Genkopien, entspricht das einer Mukoviszidose oder einer milderen CFTR-Erkrankung. Bei einem Erwachsenen ohne Diagnose ist ein Messfehler oder eine milde Variante (z. B. R117H) wahrscheinlicher. Humangenetisch abklären lassen.
+    sources:
+      - {label: "CFTR2-Datenbank", url: "https://cftr2.org/"}
+
+  - id: gjb2
+    title: Erbliche Schwerhörigkeit (GJB2) – Anlageträger
+    category: gesundheit
+    gene: GJB2
+    confidence: A
+    kind: panel
+    rare: true
+    variants:
+      - {rsid: rs80338939, name: 35delG, ref: I, alt: D}
+      - {rsid: rs72474224, name: V37I, ref: C, alt: T}
+    panel:
+      none:
+        level: normal
+        summary: Keine der geprüften GJB2-Varianten gefunden.
+        detail: Geprüft werden nur die häufigsten Varianten.
+      one:
+        level: info
+        summary: Anlageträger für GJB2-bedingte Schwerhörigkeit.
+        detail: Etwa jeder 40. Europäer trägt 35delG. Für das eigene Gehör ohne Bedeutung; relevant für die Familienplanung.
+      many:
+        level: hoch
+        summary: Zwei GJB2-Varianten gefunden.
+        detail: Entspricht einer angeborenen oder früh beginnenden Innenohrschwerhörigkeit. Ohne passende Vorgeschichte ist ein Messfehler wahrscheinlich; humangenetisch abklären lassen.
+    sources:
+      - {label: "GeneReviews: GJB2-Related Hearing Loss", url: "https://www.ncbi.nlm.nih.gov/books/NBK1272/"}
+
+  - id: hbb
+    title: Sichelzell- und HbC-Anlage (HBB)
+    category: gesundheit
+    gene: HBB
+    confidence: A
+    kind: panel
+    rare: true
+    variants:
+      - {rsid: rs334, name: HbS, ref: T, alt: A}
+      - {rsid: rs33930165, name: HbC, ref: C, alt: T}
+    panel:
+      none:
+        level: normal
+        summary: Weder HbS noch HbC.
+        detail: Keine Sichelzell- oder HbC-Anlage. Thalassämien werden hier nicht geprüft.
+      one:
+        level: info
+        summary: Anlageträger für HbS oder HbC.
+        detail: Träger sind in der Regel gesund und teilweise vor Malaria geschützt. Relevant für die Familienplanung.
+      many:
+        level: hoch
+        summary: Zwei HBB-Varianten gefunden.
+        detail: Entspricht einer Sichelzellkrankheit oder HbSC-Krankheit. Ohne bekannte Diagnose ist ein Messfehler wahrscheinlich; ärztlich abklären lassen.
+    notes:
+      - HbS ist ein A/T-Austausch und damit strangsymmetrisch; die Zuordnung setzt die Plus-Strang-Angabe der Datei voraus.
+    sources:
+      - {label: "GeneReviews: Sickle Cell Disease", url: "https://www.ncbi.nlm.nih.gov/books/NBK1377/"}
+
+  - id: acadm
+    title: MCAD-Mangel (ACADM) – Anlageträger
+    category: gesundheit
+    gene: ACADM
+    confidence: A
+    rare: true
+    variants: [{rsid: rs77931234, name: K329E, ref: A, alt: G}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Die häufigste MCAD-Variante liegt nicht vor.
+        detail: Geprüft wird nur K329E, das rund 80–90 % der krankheitsverursachenden Allele in Europa ausmacht.
+      "1":
+        level: info
+        summary: Anlageträger für MCAD-Mangel.
+        detail: Etwa jeder 50. bis 70. Nordeuropäer. Für die eigene Gesundheit ohne Bedeutung; relevant für die Familienplanung. Die Erkrankung wird im Neugeborenen-Screening erfasst.
+      "2":
+        level: hoch
+        summary: K329E homozygot – entspricht einem MCAD-Mangel.
+        detail: Störung des Fettsäureabbaus, die vor allem bei längerem Fasten oder Infekten gefährlich wird. Ohne bekannte Diagnose ärztlich abklären lassen.
+    sources:
+      - {label: "GeneReviews: MCAD Deficiency", url: "https://www.ncbi.nlm.nih.gov/books/NBK1424/"}
+
+  - id: pah
+    title: Phenylketonurie (PAH) – Anlageträger
+    category: gesundheit
+    gene: PAH
+    confidence: A
+    rare: true
+    variants: [{rsid: rs5030858, name: R408W, ref: G, alt: A}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Die häufigste europäische PKU-Variante liegt nicht vor.
+        detail: Geprüft wird nur R408W; es gibt viele weitere PAH-Varianten.
+      "1":
+        level: info
+        summary: Anlageträger für Phenylketonurie.
+        detail: Für die eigene Gesundheit ohne Bedeutung; relevant für die Familienplanung. Die Erkrankung wird im Neugeborenen-Screening erfasst.
+      "2":
+        level: hoch
+        summary: R408W homozygot – entspricht einer klassischen Phenylketonurie.
+        detail: Ohne bekannte Diagnose ist ein Messfehler sehr wahrscheinlich; ärztlich abklären lassen.
+    sources:
+      - {label: "GeneReviews: PAH Deficiency", url: "https://www.ncbi.nlm.nih.gov/books/NBK1504/"}
+
+  - id: apob_fh
+    title: Familiäre Hypercholesterinämie (APOB R3527Q)
+    category: gesundheit
+    gene: APOB
+    confidence: A
+    rare: true
+    variants: [{rsid: rs5742904, name: R3527Q, ref: C, alt: T}]
+    outcomes:
+      "0":
+        level: normal
+        summary: Die häufigste APOB-Variante liegt nicht vor.
+        detail: Die meisten Fälle familiärer Hypercholesterinämie gehen auf LDLR-Varianten zurück, die hier nicht geprüft werden. Ein unauffälliger Befund sagt deshalb wenig.
+      "*":
+        level: hoch
+        summary: APOB R3527Q gefunden – familiäre Hypercholesterinämie möglich.
+        detail: Die Variante führt meist zu deutlich erhöhtem LDL-Cholesterin und damit zu früherem Herzinfarktrisiko. Sie ist gut behandelbar. LDL-Cholesterin bestimmen lassen und den Befund ärztlich bestätigen; auch Verwandte ersten Grades können betroffen sein.
+    sources:
+      - {label: "GeneReviews: Familial Hypercholesterolemia", url: "https://www.ncbi.nlm.nih.gov/books/NBK174884/"}
