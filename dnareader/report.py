@@ -77,17 +77,27 @@ def _ancestry(con, source) -> str:
         out.append("<p>Weltregionen (1000 Genomes): " + escape(", ".join(
             f"{s['name']} {s['share'] * 100:.1f} % (± {s['se'] * 100:.1f})".replace(".", ",")
             for s in r["superpopulations"] if s["share"] >= 0.001)) + "</p>")
-        out.append("<p>Referenzpopulationen: " + escape(", ".join(
-            f"{p['name']} {p['share'] * 100:.0f} %" for p in r["populations"] if p["share"] >= 0.02)) + "</p>")
     fine = store.get_meta(con, "ancestry_fine")
     if fine and fine["source"] == source and fine["result"].get("available"):
         out.append("<p>Genetisch nächste Populationen (Human Origins): " + escape(", ".join(
             f"{p['group'].replace('_', ' ')} ({p['country']})" for p in fine["result"]["nearest"][:6])) + "</p>")
+        place = fine["result"].get("location")
+        if place:
+            where = (f"{abs(place['lat']):.1f}° {'N' if place['lat'] >= 0 else 'S'}, "
+                     f"{abs(place['lon']):.1f}° {'O' if place['lon'] >= 0 else 'W'}").replace(".", ",")
+            out.append(_p(f"Schwerpunkt der Herkunft: {where}"
+                          + (f" ({place['country']})" if place["country"] else "")
+                          + f"; in der Hälfte der Prüffälle näher als {place['error_km']:.0f} km am wahren Ort"))
     deep = store.get_meta(con, "ancestry_deep")
     if deep and deep["source"] == source and deep["result"].get("available"):
         out.append("<p>Vorgeschichtliche Gruppen (Vergleich mit alten Genomen): " + escape(", ".join(
             f"{c['name']} {c['share'] * 100:.0f} % ({c['low'] * 100:.0f}–{c['high'] * 100:.0f})"
             for c in deep["result"]["components"])) + "</p>")
+    historic = store.get_meta(con, "ancestry_historic")
+    if historic and historic["source"] == source and historic["result"].get("available"):
+        out.append("<p>Historische Gruppen (Eisenzeit bis Mittelalter): " + escape(", ".join(
+            f"{c['name']} {c['share'] * 100:.0f} % ({c['low'] * 100:.0f}–{c['high'] * 100:.0f})"
+            for c in historic["result"]["components"])) + "</p>")
     lineage = store.get_meta(con, "lineage")
     if lineage and lineage["source"] == source:
         y, roh = lineage["y"], lineage["roh"]

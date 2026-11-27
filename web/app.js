@@ -81,7 +81,7 @@ const RELIABILITY = {
 const state = {
   status: null, data: null, filter: "alle", reliability: "alle", query: "", results: null, snp: null,
   gwas: { q: "", kind: "or", carried: true, sort: "effekt", result: null },
-  ancestry: { status: null, axes: 0, timer: null },
+  ancestry: { status: null, axes: 0, timer: null, map: null },
   measurements: null,
   kinship: null,
 };
@@ -561,6 +561,8 @@ const SERIES_COLORS = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#
 async function loadAncestry() {
   const a = state.ancestry;
   a.status = await api("/api/ancestry");
+  // Ländergrenzen für die Karte: liegen bei der Oberfläche, werden nur hier gebraucht
+  if (!a.map) a.map = await api("/europe.json").catch(() => null);
   clearTimeout(a.timer);
   if (a.status.running) a.timer = setTimeout(() => route().id === "abstammung" && loadAncestry(), 3000);
   render();
@@ -615,15 +617,22 @@ function ancestryView() {
     h("p", { class: "muted", style: "max-width:76ch" },
       "Anteile, mit denen sich dein Genom als Mischung der Referenzpopulationen am besten erklären lässt. ",
       "± ist der Standardfehler aus einem Jackknife über die Chromosomen."),
-    h("h2", {}, "Referenzpopulationen"),
-    h("div", { class: "panel" }, bars(pops, (x) => REGION_COLORS[x.superpop])),
-    h("div", { class: "notice" },
-      "Die Aufteilung innerhalb einer Weltregion ist grob. Das Panel enthält für Europa nur fünf Populationen ",
-      "(Nordwesteuropäer, Briten, Finnen, Iberer, Toskaner) und keine aus Mittel- oder Osteuropa. Ein Mensch aus ",
-      "Deutschland erscheint deshalb typischerweise als Mischung dieser fünf – das ist eine Beschreibung der ",
-      "Ähnlichkeit, keine Aussage über Vorfahren aus diesen Ländern. Ähnliche Populationen tauschen Anteile ",
-      "untereinander, wie die ±-Werte zeigen."),
-    h("p", {}, "Genetisch am nächsten liegen: ", r.nearest.map((p) => p.name).join(", "), "."),
+    h("p", { style: "max-width:76ch" },
+      "Die Weltregionen sind belastbar. Wo innerhalb einer Region deine Herkunft liegt, zeigen die Abschnitte ",
+      "darunter genauer: der Schwerpunkt auf der Karte, die Herkunftsregionen und der Vergleich mit historischen ",
+      "Bevölkerungen."),
+    h("details", {},
+      h("summary", {}, "Aufteilung auf die 26 Populationen des Panels (grob)"),
+      h("div", {},
+        h("div", { class: "panel" }, bars(pops, (x) => REGION_COLORS[x.superpop])),
+        h("p", {},
+          "Diese Zahlen sind keine Herkunftsangaben. Das Panel enthält für Europa nur fünf Populationen ",
+          "(Nordwesteuropäer, Briten, Finnen, Iberer, Toskaner) und keine aus Mittel- oder Osteuropa. Wer aus ",
+          "Deutschland stammt, liegt genetisch zwischen ihnen und wird deshalb rechnerisch aus allen fünf ",
+          "zusammengesetzt – auch aus Toskanern und Iberern, ohne Vorfahren von dort. Ähnliche Populationen ",
+          "tauschen zudem Anteile untereinander, wie die ±-Werte zeigen."),
+        h("p", {}, "Genetisch am nächsten liegen: ", r.nearest.map((p) => p.name).join(", "), "."))),
+    locationSection(s.fine && s.fine.available ? s.fine.location : null, a.map),
     h("h2", {}, "Genetische Karte"),
     h("p", { class: "muted", style: "max-width:76ch" },
       "Hauptkomponentenanalyse: Jeder Punkt ist eine Referenzperson, Nähe bedeutet genetische Ähnlichkeit. ",
@@ -640,8 +649,156 @@ function ancestryView() {
       `Grundlage: ${nf.format(r.snps)} voneinander unabhängige SNPs, ${nf.format(r.reference_samples)} Referenzpersonen. `,
       `Allel-Abweichungen zum Panel: ${nf.format(r.mismatches.mismatched)} von ${nf.format(r.mismatches.compared)}.`),
     fineAncestry(s.fine, a.axes),
+    historicAncestry(s.historic),
     deepAncestry(s.deep),
     lineageSection(s.lineage),
+  ];
+}
+
+// Karte Europas mit dem geschätzten Schwerpunkt der Herkunft. Abstandstreue Zylinderprojektion
+// um den 52. Breitengrad: einfach und in Mitteleuropa kaum verzerrt.
+function locationSection(place, map) {
+  if (!place) return null;
+  const west = -12, east = 45, south = 34.5, north = 71, W = 640;
+  const squeeze = Math.cos((52 * Math.PI) / 180);
+  const k = W / ((east - west) * squeeze), H = Math.round((north - south) * k);
+  const X = (lon) => (lon - west) * squeeze * k, Y = (lat) => (north - lat) * k;
+  const path = (ring) => "M" + ring.map(([lon, lat]) => `${X(lon).toFixed(1)},${Y(lat).toFixed(1)}`).join("L") + "Z";
+  const where = `${num(Math.abs(place.lat), 1)}° ${place.lat >= 0 ? "N" : "S"}, ${num(Math.abs(place.lon), 1)}° ${place.lon >= 0 ? "O" : "W"}`;
+  const x = X(place.lon), y = Y(place.lat), radius = (place.error_km / 111.2) * k;
+  const label = svgEl("text", { x: x + 12, y: y + 4, "text-anchor": "start", class: "axis you-label" });
+  label.textContent = "Du";
+  const chart = map ? svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `Karte Europas mit dem geschätzten Schwerpunkt der Herkunft bei ${where}` },
+    svgEl("rect", { x: 0, y: 0, width: W, height: H, class: "sea" }),
+    ...map.countries.map((c) => {
+      const land = svgEl("path", { d: c.rings.map(path).join(""), class: "land" });
+      const tip = svgEl("title", {});
+      tip.textContent = c.name;
+      land.append(tip);
+      return land;
+    }),
+    ...place.populations.map((q) => {
+      const dot = svgEl("circle", { cx: X(q.lon).toFixed(1), cy: Y(q.lat).toFixed(1), r: 3, class: "sampled" });
+      const tip = svgEl("title", {});
+      tip.textContent = "Vergleichsbevölkerung: " + q.group.replaceAll("_", " ");
+      dot.append(tip);
+      return dot;
+    }),
+    svgEl("circle", { cx: x, cy: y, r: radius.toFixed(1), class: "reach" }),
+    svgEl("circle", { cx: x, cy: y, r: 9, class: "you-halo" }),
+    svgEl("circle", { cx: x, cy: y, r: 6, class: "you" }),
+    label) : null;
+  return [
+    h("h2", {}, "Schwerpunkt deiner Herkunft"),
+    h("div", { class: "tiles" },
+      tile("Geschätzter Schwerpunkt", place.country || "auf See", where),
+      tile("Typische Abweichung", `${nf.format(Math.round(place.error_km / 10) * 10)} km`, "die Hälfte der Prüffälle lag näher")),
+    chart ? h("figure", { class: "panel chart map" }, chart,
+      h("div", { class: "legend" },
+        h("span", {}, h("i", { class: "you-key" }), "dein Schwerpunkt"),
+        h("span", {}, h("i", { class: "reach-key" }), "typische Abweichung"),
+        h("span", {}, h("i", { class: "sampled-key" }), "Vergleichsbevölkerungen"))) : null,
+    h("p", { style: "max-width:76ch" },
+      "Was das bedeutet: Innerhalb Europas hängt genetische Ähnlichkeit eng mit der Entfernung zusammen. Deine Lage ",
+      "zwischen den Vergleichsbevölkerungen lässt sich deshalb in einen Ort übersetzen – den Schwerpunkt, um den ",
+      "sich die Herkunft deiner Vorfahren verteilt. Stammen sie aus verschiedenen Gegenden, liegt er dazwischen; ",
+      "ein Schwerpunkt in Mitteldeutschland kann also auch aus Vorfahren von der Nordsee und aus Böhmen entstehen."),
+    h("p", { class: "muted", style: "max-width:76ch" },
+      "Wie das einzuschätzen ist: Zur Probe wurde jede Vergleichsbevölkerung einmal ganz herausgenommen und ihre ",
+      "Personen wurden wie Fremde verortet – so, wie auch du dastehst, denn Deutschland ist im Datensatz nicht ",
+      `vertreten. Bei ${nf.format(place.checked)} Prüfpersonen aus dem Umkreis deines Schwerpunkts lag die Schätzung in der Hälfte `,
+      `der Fälle näher als ${nf.format(Math.round(place.error_km / 10) * 10)} km am tatsächlichen Ort, in der anderen Hälfte weiter weg. `,
+      "Der Kreis zeigt diese Entfernung. Genauer geht es mit einem einzelnen Erbgut und frei verfügbaren ",
+      "Vergleichsdaten nicht; eine Stadt oder ein Bundesland lässt sich so nicht bestimmen."),
+  ];
+}
+
+function historicAncestry(d) {
+  const head = [
+    h("h2", {}, "Historische Abstammung: Germanen, Kelten, Slawen"),
+    h("p", { class: "muted", style: "max-width:76ch" },
+      "Vergleich mit Erbgut aus Skelettfunden von der Eisenzeit bis ins Mittelalter – den Bevölkerungen, aus denen ",
+      "die heutigen Europäer in den letzten 2.500 Jahren hervorgegangen sind (Allen Ancient DNA Resource)."),
+  ];
+  if (!d) {
+    return [...head, h("p", { class: "muted", style: "max-width:76ch" },
+      "Noch nicht berechnet. Server beenden und ", h("code", {}, "dnareader build-reference"),
+      " ausführen; fehlt die Referenz, lädt ", h("code", {}, "dnareader fetch-reference"), " sie nach (rund 0,5 GB).")];
+  }
+  if (!d.available) return [...head, h("div", { class: "notice" }, d.reason)];
+  const whole = (x) => `${Math.round(x * 100)} %`;
+  const own = Object.fromEntries(d.components.map((c) => [c.id, c.share]));
+  const short = { north: "Nordgermanen", central: "Mitteleuropa (Kelten)", slavic: "Slawen", med: "Mittelmeerraum" };
+  const sources = d.reference.sources;
+  const table = (rows, unit) => h("div", { class: "table-wrap" }, h("table", { class: "results static" },
+    h("thead", {}, h("tr", {}, ["", ...sources.map((id) => short[id] || id)].map((t) => h("th", {}, t)))),
+    h("tbody", {},
+      h("tr", { class: "own" }, h("td", {}, h("strong", {}, "Du")),
+        sources.map((id) => h("td", { class: "num" }, id in own ? h("strong", {}, whole(own[id])) : "–"))),
+      rows.map((r) => h("tr", {},
+        h("td", {}, r.name, h("span", { class: "muted" }, ` · ${r.n} ${unit(r)}${r.array ? " (Array)" : ""}`)),
+        r.shares.map((x) => h("td", { class: "num" }, whole(x))))))));
+  const extras = d.components.filter((c) => c.id === "med");
+  const widest = Math.max(...d.components.map((c) => (c.high - c.low) / 2));
+  return [
+    ...head,
+    h("div", { class: "panel bars" }, d.components.flatMap((c) => [
+      h("span", {}, c.name, h("small", { class: "muted" }, ` · ${c.period}`)),
+      h("span", { class: "track" }, h("span", { class: "fill", style: `width:${100 * c.share}%;background:var(--accent)` })),
+      h("span", { class: "num" }, whole(c.share)),
+      h("span", { class: "num muted" }, `${Math.round(c.low * 100)}–${Math.round(c.high * 100)} %`),
+    ])),
+    d.similar && d.similar.length
+      ? h("p", { style: "max-width:76ch" }, "Am ähnlichsten sind dir unter den Vergleichsgruppen: ",
+          h("strong", {}, d.similar.join(", ")), ".") : null,
+    h("h3", {}, "Was das bedeutet"),
+    h("dl", { class: "glossary" }, d.components.flatMap((c) => [h("dt", {}, c.name), h("dd", {}, c.text)])),
+    h("p", { style: "max-width:76ch" },
+      "Die Anteile zeigen, wo dein Erbgut zwischen diesen Bezugsgruppen liegt. Sie sind keine Stammeszugehörigkeit: ",
+      "„Nordgermanen“ heißt hier „wie die Menschen in Dänemark zur Römerzeit“. Die germanischen Stämme des ",
+      "Festlands – Sachsen, Franken, Alamannen, Bajuwaren – trugen selbst viel vom Erbe der mitteleuropäischen ",
+      "Eisenzeit; die Tabelle unten zeigt, wie viel. Wer dort den Sachsen ähnelt, ist im landläufigen Sinn ",
+      "germanischer Herkunft, auch wenn der Balken „Nordgermanen“ kurz ist."),
+    extras.length ? h("div", { class: "notice" },
+      "Bei dir kommt der römische Mittelmeerraum als vierte Quelle hinzu, weil er einen deutlichen Beitrag leistet. ",
+      d.simple ? "Mit nur den drei anderen Quellen ergäbe sich: " +
+        d.components.filter((c) => c.id !== "med").map((c, i) => `${c.name} ${whole(d.simple[i])}`).join(", ") +
+        ". Diese Zahlen beschreiben dein Erbgut schlechter." : "") : null,
+    h("h3", {}, "Zum Vergleich: historische Gruppen"),
+    table(d.reference.historic, () => "Funde"),
+    h("h3", {}, "Zum Vergleich: heutige Bevölkerungen"),
+    table(d.reference.populations, (r) => (r.n === 1 ? "Person" : "Personen")),
+    h("p", { class: "kv" },
+      "Die Vergleichswerte sind Mittel ganzer Gruppen und deshalb scharf. Der Mittelmeerraum zählt bei ihnen ab 10 %, ",
+      "bei einer Einzelperson wird er erst ab etwa 20 % erkannt. „Array“ heißt: aus einem Datensatz mit rund einem ",
+      "Viertel der SNPs. Deutschland ist unter den heutigen Bevölkerungen der Datensätze nicht vertreten."),
+    h("h3", {}, "Wie das einzuschätzen ist"),
+    h("p", { style: "max-width:76ch" },
+      `Die Spannen sind breit – bei dir bis zu ±${Math.round(widest * 100)} Prozentpunkte. Das liegt nicht an zu wenig Daten, `,
+      "sondern daran, dass sich diese Bevölkerungen sehr ähnlich waren: Germanen, Kelten und Slawen unterscheiden ",
+      "sich im Erbgut rund zehnmal weniger als Europäer und Ostasiaten. Aus einem einzelnen Erbgut lässt sich die ",
+      "Lage zwischen ihnen nur grob bestimmen; verlässlich ist, welche Quelle überwiegt und welche kaum vorkommt. ",
+      "Unterschiede von zehn Punkten zu einer Vergleichsgruppe bedeuten nichts."),
+    h("p", { style: "max-width:76ch" },
+      "Geprüft wurde das Verfahren an Fundgruppen, die aus den Quellen herausgenommen und wie eine fremde Probe ",
+      "geschätzt wurden: Funde der dänischen Kaiserzeit kamen auf 82 bis 106 % Nordgermanen, mittelalterliche Polen ",
+      "auf 80 bis 110 % Slawen. Bei heutigen Menschen stimmen die Ergebnisse mit dem überein, was aus der Forschung ",
+      "bekannt ist – Isländer sind die nördlichsten, Franzosen überwiegend mitteleuropäisch-eisenzeitlich, Polen ",
+      "überwiegend slawisch, Italiener und Griechen stark vom Mittelmeerraum geprägt."),
+    h("div", { class: "notice" },
+      "Drei Grenzen des Modells. Erstens: Aus Norddeutschland gibt es vor dem Mittelalter kein Erbgut, weil die ",
+      "Toten verbrannt wurden; die Germanen sind deshalb nur über ihre Nachbarn im Norden vertreten. Zweitens: Die ",
+      "Menschen der Hallstatt- und La-Tène-Kultur waren untereinander verschieden, die Quelle ist ihr Mittel. ",
+      "Drittens: Für baltische, finno-ugrische, kaukasische und außereuropäische Herkunft fehlen Quellen; das Tool ",
+      "meldet dann, dass das Modell nicht passt, statt Zahlen auszugeben."),
+    h("p", { class: "kv" },
+      `Grundlage: ${nf.format(d.snps)} SNPs` +
+      (d.snps_imputed ? ", großteils aus der Imputation (nur Genotypen mit mindestens 99 % Sicherheit)" : "") +
+      `; Skelettfunde: ${d.components.map((c) => `${c.individuals} ${c.name}`).join(", ")}. `,
+      "Verfahren: qpAdm mit benachbarten Fundgruppen als Bezug. Quellen: Antonio et al. 2019 (Science 366:708), ",
+      "Patterson et al. 2022 (Nature 601:588), Gretzinger et al. 2022 (Nature 610:112), Stolarek et al. 2023 ",
+      "(Genome Biol 24:173), Speidel et al. 2025 (Nature 637:118); Daten: Mallick et al. 2024 (Sci Data 11:182)."),
   ];
 }
 

@@ -6,10 +6,12 @@ Zwei Datensätze daraus:
     werden die heutigen Personen aus Europa, dem Kaukasus, dem Nahen Osten und Nordafrika.
   - "k1240" (rund 1,2 Millionen SNPs): Erbgut aus Skelettfunden und vollständig
     sequenzierte heutige Menschen. Daraus stammen die Allelfrequenzen der
-    vorgeschichtlichen Gruppen und der Außengruppen für die tiefe Abstammung.
+    vorgeschichtlichen Gruppen und der Außengruppen für die tiefe Abstammung und die der
+    Gruppen von der Eisenzeit bis ins Mittelalter für die historische Abstammung.
 
 Die Genotypdateien sind mehrere Gigabyte groß, aber nach Personen geordnet. Geladen werden
-deshalb nur die Datensätze der gebrauchten Personen (Teilabrufe), zusammen rund 0,3 GB.
+deshalb nur die Datensätze der gebrauchten Personen (Teilabrufe, mehrere gleichzeitig),
+zusammen rund 0,7 GB. Auf der Platte bleiben davon nur die Frequenzen je Gruppe.
 """
 
 import csv
@@ -17,9 +19,11 @@ import json
 import math
 import os
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -44,6 +48,7 @@ MIN_GROUP_SIZE = 4
 HEADER_BYTES = 48
 ATTEMPTS = 6
 MAX_RUN = 150   # höchstens so viele Personen je Teilabruf
+WORKERS = 6     # gleichzeitige Teilabrufe
 ANCIENT_DATASET = "k1240"
 
 
@@ -74,18 +79,32 @@ def fetch_tables(dataset: str, log=print) -> None:
         download(BASE + DATASETS[dataset][kind], path(dataset, kind), log=log)
 
 
+def historic_available() -> bool:
+    """Liegt die Referenz für die historische Abstammung passend zur tiefen vor? Beide teilen
+    sich die SNP-Auswahl."""
+    meta = aadr_dir() / "historic.json"
+    if not ((aadr_dir() / "historic.npy").exists() and meta.exists() and ancient_available()):
+        return False
+    stored = json.loads(meta.read_text(encoding="utf-8"))
+    return stored.get("version") == HISTORIC_VERSION and stored.get("ancient_version") == ANCIENT_VERSION
+
+
 def fetch(log=print) -> None:
-    if available() and ancient_available():
+    if available() and ancient_available() and historic_available():
         log("  vorhanden: Referenzen aus dem AADR")
         return
     if not available():
         fetch_tables("ho", log)
         build(log)
+    if ancient_available() and historic_available():
+        return
+    fetch_tables(ANCIENT_DATASET, log)
     if not ancient_available():
-        fetch_tables(ANCIENT_DATASET, log)
         build_ancient(log)
-        for kind in ("ind", "snp", "anno"):   # nur für den Aufbau gebraucht
-            path(ANCIENT_DATASET, kind).unlink()
+    if not historic_available():
+        build_historic(log)
+    for kind in ("ind", "snp", "anno"):   # nur für den Aufbau gebraucht
+        path(ANCIENT_DATASET, kind).unlink()
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -114,6 +133,8 @@ class Records:
         self.dataset, self.log = dataset, log
         self.local = path(dataset, "geno")
         self.url: str | None = None
+        self._resolving = threading.Lock()
+        self.loaded, self.next_report = 0, 50 << 20   # Fortschritt über alle Abrufe hinweg
         self.size: int | None = self.local.stat().st_size if self.local.exists() else None
         header = self._read(0, HEADER_BYTES).split(b"\x00")[0].split()
         if header[0] != b"TGENO":
@@ -133,9 +154,11 @@ class Records:
                 return f.read(length)
         for attempt in range(1, ATTEMPTS + 1):
             try:
-                if self.url is None:
-                    self.url = _resolve(BASE + DATASETS[self.dataset]["geno"])
-                req = urllib.request.Request(self.url, headers={
+                with self._resolving:
+                    if self.url is None:
+                        self.url = _resolve(BASE + DATASETS[self.dataset]["geno"])
+                    url = self.url
+                req = urllib.request.Request(url, headers={
                     "User-Agent": USER_AGENT, "Range": f"bytes={start}-{start + length - 1}"})
                 with urllib.request.urlopen(req, timeout=180) as r:
                     # Ein Server, der den Teilabruf übergeht, würde die ganze Datei schicken.
@@ -157,25 +180,33 @@ class Records:
 
     def rows(self, rows: list[int]) -> np.ndarray:
         """Datensätze der genannten Personen (Zeilen in der übergebenen Reihenfolge).
-        Unmittelbar aufeinanderfolgende Personen kommen in einem Abruf."""
+        Unmittelbar aufeinanderfolgende Personen kommen in einem Abruf; vom Server laufen
+        mehrere Abrufe gleichzeitig."""
         out = np.empty((len(rows), self.record), dtype=np.uint8)
         order = sorted(range(len(rows)), key=lambda k: rows[k])
-        i, loaded, next_report = 0, 0, 0
+        runs, i = [], 0
         while i < len(order):
             j = i
             while (j + 1 < len(order) and rows[order[j + 1]] - rows[order[j]] <= 1
                    and rows[order[j + 1]] - rows[order[i]] < MAX_RUN):
                 j += 1
-            first, last = rows[order[i]], rows[order[j]]
-            block = self._read(HEADER_BYTES + first * self.record, (last - first + 1) * self.record)
-            for k in order[i:j + 1]:
-                out[k] = np.frombuffer(block, np.uint8, self.record, (rows[k] - first) * self.record)
-            loaded += len(block)
-            if not self.local.exists() and loaded >= next_report:
-                self.log(f"  {self.dataset}: {j + 1} von {len(order)} Personen geladen "
-                         f"({loaded >> 20} MB)")
-                next_report = loaded + (50 << 20)
+            runs.append((i, j))
             i = j + 1
+
+        def load(run: tuple[int, int]) -> bytes:
+            first, last = rows[order[run[0]]], rows[order[run[1]]]
+            return self._read(HEADER_BYTES + first * self.record, (last - first + 1) * self.record)
+
+        remote = not self.local.exists()
+        with ThreadPoolExecutor(WORKERS if remote else 1) as pool:
+            for (i, j), block in zip(runs, pool.map(load, runs)):
+                first = rows[order[i]]
+                for k in order[i:j + 1]:
+                    out[k] = np.frombuffer(block, np.uint8, self.record, (rows[k] - first) * self.record)
+                self.loaded += len(block)
+                if remote and self.loaded >= self.next_report:
+                    self.log(f"  {self.dataset}: {self.loaded >> 20} MB geladen")
+                    self.next_report = self.loaded + (50 << 20)
         return out
 
 
@@ -390,6 +421,156 @@ def build_ancient(log=print) -> dict:
     log(f"  {sum(len(p) for p in chosen.values())} Individuen in {len(chosen)} Gruppen, "
         f"{len(keep)} SNPs")
     return meta
+
+
+# Gruppen für die historische Abstammung (Eisenzeit bis Mittelalter; Namen wie im Datensatz).
+# Erprobt an vollständig sequenzierten heutigen Einzelpersonen aus rund 30 Populationen und an
+# Fundgruppen, die aus dem Modell herausgenommen wurden (Einzelheiten in
+# `modules/ancestry_historic.py`).
+HISTORIC_VERSION = 1   # erhöhen, wenn sich Gruppen oder Auswahlregeln ändern
+# Quellen. "north": Dänemark und Südschweden zur römischen Kaiserzeit – die am besten belegte
+# Bevölkerung im Kerngebiet der Germanen (im übrigen Norddeutschland wurden die Toten damals
+# verbrannt, von dort gibt es kein Erbgut). "central": Hallstatt- und La-Tène-Kultur zwischen
+# Ostfrankreich und Böhmen. "slavic": Polen der frühen Piastenzeit.
+HISTORIC_SOURCES = {
+    "north": ["Denmark_IA", "Denmark_Alken_Enge_EarlyRomanBogWar", "Denmark_Asnaes_EarlyRoman",
+              "Denmark_Bulbjerg_Roman", "Denmark_Landledgard_EarlyRoman", "Denmark_Lillevasby_EarlyRoman",
+              "Denmark_MosedeFort_EarlyRoman", "Denmark_Regnemark_LateRoman",
+              "Denmark_SOEL_964_Engbjerg_LateRoman", "Denmark_Sanddal_Roman", "Denmark_Simonsborg_EarlyRoman",
+              "Denmark_Skovgarde_LateRoman", "Denmark_Lundbjerggard_Roman", "Denmark_VindingeVestIII_Roman",
+              "Sweden_AlbacksbackenMaglarp_EarlyRoman", "Sweden_AlbacksbackenMaglarp_Roman"],
+    "central": ["Czechia_IA_LaTene", "Czechia_Radovesice_II_IA_LaTene", "Austria_IA_LaTene",
+                "Slovakia_LIA_LaTene", "France_Bucy_le_Long_IA_LaTene", "France_GrandEst_IA2",
+                "France_GrandEst_Aube_IA", "France_Vix_Les_Tillies_IA_LaTene", "France_GrandEst_HautRhin_IA",
+                "France_Les_Moidons_IA_Hallstatt", "France_Parancot_IA_Hallstatt",
+                "Germany_Magdalenenberg_IA_Hallstatt", "Austria_Hallstatt_IA_Hallstatt",
+                "Czechia_IA_Hallstatt", "Germany_EberdingenHochdorfBiegel_IA_Hallstatt"],
+    "slavic": ["Poland_EarlySlav", "Poland_EarlyMedieval_Slav", "Poland_IA"],
+}
+# Zusatzquelle, nur bei deutlichem Beitrag: Rom zur Kaiserzeit, geprägt von Zuwanderung aus
+# dem östlichen Mittelmeerraum. Mit ihr lassen sich auch Süd- und Südosteuropäer beschreiben.
+HISTORIC_EXTRA = {
+    "med": ["Italy_Lazio_ImperialRoman_Roman", "Italy_Lazio_LateAntiquity_ImperialRoman_Roman"],
+}
+# Außengruppen. Die Quellen stehen sich so nahe, dass entfernte Außengruppen sie nicht trennen
+# (mit denen der tiefen Abstammung liegt der Fehler bei mehreren hundert Prozentpunkten).
+# Trennscharf sind erst Gruppen, die je einer Quelle nahestehen: ihre Nachfahren und Nachbarn
+# an anderen Fundorten. Sie müssen selbst nicht ungemischt sein. Der Bezugspunkt (Mbuti)
+# kommt aus der Referenz der tiefen Abstammung.
+HISTORIC_BASE = "mbuti"
+HISTORIC_OUTGROUPS = {
+    "saxons": ["Germany_Drantum_Medieval_Saxon", "Germany_Anderten_Medieval_Saxon",
+               "Germany_Dunum_Medieval_Saxon", "Germany_Hiddestorf_EarlyMedieval_Saxon"],
+    "frisians": ["Netherlands_Friesland_Medieval_Saxon", "Netherlands_EarlyMedieval_Saxon",
+                 "Netherlands_Medieval_Saxon", "Netherlands_Hogebeintum_IA_Frisian",
+                 "Netherlands_Oosterbeintum_IA_Frisian"],
+    "vikings_dk": ["Denmark_Viking", "Denmark_EarlyViking", "Denmark_Bogovej_Viking",
+                   "Denmark_Kaagarden_Viking", "Denmark_Trelleborg_Viking_Viking"],
+    "vikings_se": ["Sweden_Viking", "Sweden_LN_Viking"],
+    "norway": ["Norway_Viking", "Norway_IA", "Norway_Skongeneshelleren_IA",
+               "Norway_JoaNamsosM_IA_LateGermanic", "Norway_VikKlepp_IA_LateGermanic"],
+    "wielbark": ["Poland_IA_Wielbark", "Poland_Roman_Wielbark"],
+    "anglosaxons": ["England_EarlyMedieval_Saxon", "England_Saxon"],
+    "denmark_med": ["Denmark_Medieval"],
+    "lombards": ["Hungary_Lombards", "Italy_Piedmont_North_EarlyMedieval_Lombards-1"],
+    "britain_ia": ["England_MIA", "England_LIA", "England_LIA_MIA", "England_IA", "England_EIA",
+                   "Scotland_LIA", "Scotland_LIA_MIA"],
+    "hungary_latene": ["Hungary_IA_LaTene"],
+    "belgium": ["Belgium_EarlyMedieval"],
+    "iberia": ["Spain_IA", "Spain_LIA", "Spain_IA_CeltIberian"],
+    "italic": ["Italy_Lazio_IA_Etruscan", "Italy_Lazio_IA_a_Etruscan", "Italy_Lazio_IA_c_Etruscan",
+               "Italy_Lazio_IA_c_IA_d_Etruscan", "Italy_Tuscany_IA_a_IA_b_Etruscan",
+               "Italy_Tuscany_IA_b_IA_c_Etruscan"],
+    "balkan": ["Croatia_EIA", "NorthMacedonia_IA", "Bulgaria_KapitanAndreevo_EIA", "Albania_Cinamak_IA"],
+    "slavs_east": ["Ukraine_EarlyMedieval", "Slovakia_CiferPac_Medieval_Avar_Slav", "Czechia_Medieval",
+                   "Russia_Ivanovo_Medieval", "Russia_EarlyMedieval_Viking_OldRus",
+                   "Russia_Ivanovo_EarlyMedieval"],
+    "slavs_balkan": ["Croatia_EarlyMedieval", "Serbia_EarlyMedieval_Byzantine_Slav",
+                     "Serbia_Medieval_Byzantine_Slav"],
+    "ladoga": ["Russia_Viking"],
+    "baltic": ["Latvia_LBA_FlatGraves", "Lithuania_MigrationPeriod", "Estonia_LBA_StoneCistGraves",
+               "Estonia_EIA_TarandGraves"],
+    "sarmatians": ["Russia_Sarmatian", "Russia_EarlySarmatian", "Russia_LateSarmatian",
+                   "Kazakhstan_IA_Sarmatian"],
+    "scythians": ["Ukraine_LIA_Scythian", "Ukraine_MIA_Scythian"],
+}
+# Weitere Fundgruppen nur zum Vergleich
+HISTORIC_COMPARISON = {
+    "bavarians": ["Germany_Straubing_EarlyMedieval", "Germany_Straubing_EarlyMedieval-1",
+                  "Germany_AltenerdingKlettham_EarlyMedieval"],
+    "alamanni": ["Germany_Niederstotzingen_EarlyMedieval"],
+    "rhineland": ["Germany_AltInden_EarlyMedieval"],
+    "schleswig": ["Germany_Schleswig_LateMedieval"],
+}
+# Je Gruppenname des Datensatzes (Fundort oder Fundgruppe) höchstens so viele Personen, damit
+# große Gräberfelder die kleinen nicht verdrängen. Mehr bringt nichts: Die Genauigkeit hängt
+# am Erbgut der einen untersuchten Person (gemessen mit 25, 40 und 80 je Gruppe).
+HISTORIC_PER_GROUP, HISTORIC_MIN_SNPS = 30, 100_000
+# Die slawischen Funde sind nur dünn sequenziert (meist unter 150.000 SNPs je Person); die
+# Menge gleicht das aus, deshalb gelten für sie eine niedrigere Schwelle und eine höhere Zahl.
+HISTORIC_THIN = {name: (20_000, 90) for name in HISTORIC_SOURCES["slavic"]}
+
+
+def select_sites(groups: dict[str, list[str]], dataset: str = ANCIENT_DATASET) -> dict[str, list[dict]]:
+    """Individuen für benannte Gruppen wie `select_groups`, aber mit Obergrenze und
+    Mindestzahl an SNPs je Gruppenname des Datensatzes. Zugelassen sind auch vorläufig
+    freigegebene Datensätze (PROVISIONAL_PASS): Die Funde der dänischen Kaiserzeit und viele
+    der Hallstatt- und La-Tène-Kultur führt Version 66 erst so."""
+    order = _order(dataset)
+    col_snps = DATASETS[dataset]["col_snps"]
+    label_of = {name: label for label, names in groups.items() for name in names}
+    best: dict[str, dict] = {}
+    for r in _annotation(dataset):
+        name = r[COL_GROUP].strip()
+        snps = int(r[col_snps]) if r[col_snps].strip().isdigit() else 0
+        if (
+            name not in label_of or r[COL_ID] not in order
+            or not r[COL_ASSESSMENT].strip().upper().startswith(("PASS", "PROVISIONAL_PASS"))
+            or snps < HISTORIC_THIN.get(name, (HISTORIC_MIN_SNPS, 0))[0]
+        ):
+            continue
+        if r[COL_PERSON] not in best or snps > best[r[COL_PERSON]]["snps"]:
+            best[r[COL_PERSON]] = {"id": r[COL_ID], "row": order[r[COL_ID]], "group": name, "snps": snps}
+    by_name: dict[str, list[dict]] = {}
+    for person in best.values():
+        by_name.setdefault(person["group"], []).append(person)
+    chosen: dict[str, list[dict]] = {label: [] for label in groups}
+    for name, people in by_name.items():
+        limit = HISTORIC_THIN.get(name, (0, HISTORIC_PER_GROUP))[1]
+        chosen[label_of[name]] += sorted(people, key=lambda p: -p["snps"])[:limit]
+    return chosen
+
+
+def build_historic(log=print) -> dict:
+    """Allelfrequenzen der Quellen, Außen- und Vergleichsgruppen für die historische
+    Abstammung, an denselben SNPs wie die tiefe Abstammung (deep.snp)."""
+    kinds = {"sources": HISTORIC_SOURCES, "extra": HISTORIC_EXTRA, "outgroups": HISTORIC_OUTGROUPS,
+             "comparison": HISTORIC_COMPARISON}
+    chosen: dict[str, list[dict]] = {}
+    for groups in kinds.values():
+        chosen |= select_sites(groups)
+    empty = [label for label, people in chosen.items() if not people]
+    if empty:
+        raise RuntimeError(f"Im Datensatz fehlen Gruppen: {', '.join(empty)}")
+    log(f"  historische Abstammung: {sum(len(p) for p in chosen.values())} Individuen in "
+        f"{len(chosen)} Gruppen")
+    keep = np.load(aadr_dir() / "deep_index.npy")
+    freq = group_frequencies(chosen, Records(ANCIENT_DATASET, log), keep)
+    deep_freq, deep = load_ancient()
+    base = deep_freq[list(deep["groups"]).index(HISTORIC_BASE)]
+    np.save(aadr_dir() / "historic.npy", np.vstack([base[None, :], freq]).astype(np.float16))
+    meta = {"version": HISTORIC_VERSION, "ancient_version": ANCIENT_VERSION, "n_snps": int(len(keep)),
+            "groups": {HISTORIC_BASE: deep["groups"][HISTORIC_BASE]}
+            | {label: [p["id"] for p in people] for label, people in chosen.items()}}
+    meta |= {kind: list(groups) for kind, groups in kinds.items()}
+    meta["outgroups"] = [HISTORIC_BASE] + meta["outgroups"]
+    (aadr_dir() / "historic.json").write_text(json.dumps(meta), encoding="utf-8")
+    return meta
+
+
+def load_historic() -> tuple[np.ndarray, dict]:
+    meta = json.loads((aadr_dir() / "historic.json").read_text(encoding="utf-8"))
+    return np.load(aadr_dir() / "historic.npy").astype(np.float64), meta
 
 
 def load_ancient() -> tuple[np.ndarray, dict]:

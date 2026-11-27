@@ -181,9 +181,11 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             stored = store.get_meta(con, "ancestry")
             fine = store.get_meta(con, "ancestry_fine")
             deep = store.get_meta(con, "ancestry_deep")
+            historic = store.get_meta(con, "ancestry_historic")
             lineage = store.get_meta(con, "lineage")
         return {
             "deep": deep["result"] if deep and deep["source"] == source else None,
+            "historic": historic["result"] if historic and historic["source"] == source else None,
             "lineage": lineage if lineage and lineage["source"] == source else None,
             "panel_available": kgp.available(),
             "running": ancestry_job["running"],

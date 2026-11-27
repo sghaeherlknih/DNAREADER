@@ -139,7 +139,7 @@ def fetch_reference():
     pharmcat.fetch(log=typer.echo)
     typer.echo("HLA-Typen der Referenzpersonen")
     hla.fetch(log=typer.echo)
-    typer.echo("Referenzen für die feinere und die tiefe Abstammung (Teilabrufe, zusammen rund 0,5 GB)")
+    typer.echo("Referenzen für die feinere, die tiefe und die historische Abstammung (Teilabrufe, zusammen rund 1 GB)")
     aadr.fetch(log=typer.echo)
     typer.echo("Referenzpanel bereit. Weiter mit: dnareader build-reference")
 
@@ -289,6 +289,24 @@ def build_reference(
     else:
         typer.echo("Tiefe Abstammung übersprungen: Die Referenz mit alten Genomen fehlt oder ist "
                    "veraltet ('dnareader fetch-reference' lädt sie nach, rund 0,3 GB).")
+
+    from .modules import ancestry_historic
+
+    # nach der tiefen Abstammung: deren Ergebnis entscheidet mit, ob das Modell gilt
+    if aadr.historic_available():
+        typer.echo("Historische Abstammung (Eisenzeit bis Mittelalter)")
+        try:
+            historic = ancestry_historic.compute(con, log=typer.echo)
+            store.set_meta(con, "ancestry_historic",
+                           {"source": store.get_meta(con, "source"), "result": historic})
+            typer.echo("  " + (", ".join(f"{c['name']} {_pct(c['share'])}" for c in historic["components"])
+                               if historic["available"] else historic["reason"]))
+        except Exception as e:  # noqa: BLE001
+            typer.echo(f"  übersprungen: {type(e).__name__}: {e}", err=True)
+            failed.append("Historische Abstammung")
+    else:
+        typer.echo("Historische Abstammung übersprungen: Die Referenz mit Funden von der Eisenzeit "
+                   "bis zum Mittelalter fehlt ('dnareader fetch-reference' lädt sie nach, rund 0,5 GB).")
 
     if failed:
         typer.echo("Nicht alle Schritte gelungen: " + ", ".join(failed), err=True)

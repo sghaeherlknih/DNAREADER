@@ -23,7 +23,7 @@ cd DNAREADER
 ```
 
 - `einrichten.cmd` legt die Python-Umgebung an, installiert das Programm und lädt alle
-  öffentlichen Referenzdaten (rund 5 GB Download, danach rund 9 GB auf der Platte, mit einer
+  öffentlichen Referenzdaten (rund 5,5 GB Download, danach rund 9 GB auf der Platte, mit einer
   Auswertung rund 11 GB; je nach Leitung 30 bis 90 Minuten). Es lässt sich jederzeit erneut starten: Vorhandenes bleibt,
   Fehlendes wird nachgeholt.
 - `auswerten.cmd` liest die Rohdatei ein, rechnet alle Auswertungen (20 bis 60 Minuten) und
@@ -40,7 +40,7 @@ Die beiden Skripte rufen diese Befehle auf; sie lassen sich auch einzeln verwend
 # Einmalig: ClinVar, GWAS Catalog und PGS Catalog laden und importieren (rund 1 GB)
 .\.venv\Scripts\dnareader.exe fetch-data
 
-# Einmalig: plink2, 1000-Genomes-Panel, Beagle, PharmCAT, Abstammungsreferenzen (rund 4 GB)
+# Einmalig: plink2, 1000-Genomes-Panel, Beagle, PharmCAT, Abstammungsreferenzen (rund 4,5 GB)
 .\.venv\Scripts\dnareader.exe fetch-reference
 
 # Rohdatei einlesen (Textdatei, ZIP oder GZ; das Format wird erkannt)
@@ -104,7 +104,8 @@ durchrechnen, ohne die eigene Auswertung anzufassen.
 | HLA-Typen | Trägerstatus für B27, B\*57:01, A\*31:01, B\*15:02, B\*58:01 und die Zöliakie-Typen, aus den SNPs der Region vorhergesagt, mit gemessener Treffsicherheit | HLA-Typen der 1000-Genomes-Personen |
 | Blutgruppe | AB0-Blutgruppe, aus den SNPs um das Gen vorhergesagt | 1000 Genomes (Deletion rs8176719 und rs8176746 als Lernbasis) |
 | Abstammung | Mischungsanteile der Weltregionen mit Unsicherheit, genetische Karte (weltweit und innerhalb der Region) | 1000 Genomes Phase 3 |
-| Abstammung (fein) | Herkunftsregionen in Prozent (18 Regionen, 7 Großräume) mit an Referenzpersonen gemessener Treffsicherheit, nächste Populationen, sparsames Mischungsmodell | Human Origins (AADR), 117 Populationen |
+| Abstammung (fein) | Schwerpunkt der Herkunft auf der Europakarte mit gemessener Abweichung; Herkunftsregionen in Prozent (18 Regionen, 7 Großräume) mit an Referenzpersonen gemessener Treffsicherheit, nächste Populationen, sparsames Mischungsmodell | Human Origins (AADR), 117 Populationen |
+| Abstammung (historisch) | Anteile von Nordgermanen, Mitteleuropa der Eisenzeit (Kelten), Slawen und römischem Mittelmeerraum, mit Spanne und Vergleich mit historischen Stämmen und heutigen Bevölkerungen; siehe unten | Allen Ancient DNA Resource (Skelettfunde von der Eisenzeit bis ins Mittelalter), Verfahren qpAdm |
 | Abstammung (tief) | Anteile der vorgeschichtlichen Gruppen, aus denen heutige Europäer hervorgingen, mit Spanne und Vergleich mit heutigen Bevölkerungen; siehe unten | Allen Ancient DNA Resource (Skelettfunde), Verfahren qpAdm |
 | Elternlinien | Y-Haplogruppe (yhaplo), homozygote Abschnitte | ISOGG-Baum, eigene Genotypen |
 | Verwandtschaft | Vergleich mit der Rohdatei einer zweiten Person (KING-robust); die zweite Datei wird nicht gespeichert | – |
@@ -132,6 +133,68 @@ Befunde zu Alzheimer, Parkinson, erblichem Krebs, weiteren neurodegenerativen un
 Herzerkrankungen bleiben verdeckt, bis das Thema im Dashboard bewusst aufgedeckt wird. Die
 Schranke sitzt im Server: Vorher liefert die API diese Befunde gar nicht aus. Die Zuordnung
 steht in `knowledge/sensitive.yaml`; nach Änderungen dort `fetch-data` erneut ausführen.
+
+### Schwerpunkt der Herkunft
+
+Innerhalb Europas spiegelt die Lage auf der genetischen Karte die Geografie. Die eigene Lage
+wird deshalb als Mischung der zehn nächsten Bevölkerungen beschrieben und der Ort mit
+denselben Gewichten zwischen ihren Beprobungsorten gemittelt. Das ersetzt die frühere
+Aufteilung auf die fünf europäischen Populationen des 1000-Genomes-Panels, die für
+Mitteleuropäer in die Irre führt (rechnerisch ein Drittel Toskaner und Iberer); sie steht
+jetzt eingeklappt bei den Weltregionen.
+
+Geprüft mit je einer ganz herausgenommenen Bevölkerung – so, wie ein Deutscher dasteht, für
+den es keine eigene Referenz gibt: mittlere Abweichung rund 300 km, für Bevölkerungen mit
+Nachbarn auf allen Seiten 280 bis 310 km. Die Abweichung, die das Dashboard nennt, stammt
+aus den Prüfpersonen im Umkreis von 1.000 km um den eigenen Schwerpunkt.
+
+### Historische Abstammung
+
+Dasselbe Verfahren wie bei der tiefen Abstammung, aber mit Bevölkerungen aus den letzten
+2.500 Jahren (`dnareader/modules/ancestry_historic.py`):
+
+- drei feste Quellen: Nordgermanen (Dänemark und Südschweden, 1. bis 4. Jh.), Mitteleuropa
+  der Eisenzeit (Hallstatt- und La-Tène-Kultur zwischen Ostfrankreich und Böhmen), Slawen
+  (Polen, 10. bis 12. Jh.)
+- eine Zusatzquelle bei deutlichem Beitrag: der römische Mittelmeerraum (Rom zur Kaiserzeit)
+- 24 Außengruppen. Entfernte Außengruppen trennen so ähnliche Quellen nicht; trennscharf
+  sind erst ihre Nachfahren und Nachbarn an anderen Fundorten (Sachsen, Friesen, Wikinger,
+  Goten, Angelsachsen, britische Eisenzeit, Etrusker, Slawen anderer Gegenden und weitere)
+
+Was die Zahlen leisten:
+
+- **Einzelpersonen**: Die Spanne je Anteil reicht über ±12 bis ±15 Prozentpunkte. Das liegt
+  am Erbgut der einen Person, nicht an der Datenmenge: Alle 1,1 Millionen SNPs statt der
+  Transversionen oder 80 statt 25 Funde je Fundort verengen sie kaum. Verlässlich ist,
+  welche Quelle überwiegt und welche kaum vorkommt.
+- **„Germanisch“ ist im Erbgut unscharf.** Aus Norddeutschland gibt es vor dem Mittelalter
+  kein Erbgut, weil die Toten verbrannt wurden. Die Germanen des Festlands trugen selbst
+  viel vom Erbe der mitteleuropäischen Eisenzeit: Sachsen aus Niedersachsen (8. bis 10. Jh.)
+  kommen auf rund 20 % Nordgermanen und 70 % Mitteleuropa, Friesen auf 60 und 40 %. Das
+  Dashboard zeigt deshalb neben den eigenen Anteilen die von 15 historischen Gruppen und 19
+  heutigen Bevölkerungen und nennt die ähnlichsten.
+
+Geprüft wurde das so:
+
+- **Referenzpersonen auf dem Chip-Layout** (Imputation ohne die Person selbst), verglichen
+  mit dem Ergebnis aus ihrem vollständig sequenzierten Erbgut: Nordwesteuropäer 30/65/5
+  gegen 31/67/2 (größte Abweichung 2,8 Prozentpunkte), Toskaner mit 57 gegen 55 %
+  Mittelmeerraum (3,3 Punkte). Mit den wahren Genotypen an denselben SNPs ändert sich
+  höchstens ein Punkt; die Imputation verfälscht also nicht.
+- **Fundgruppen, aus den Quellen herausgenommen** und wie eine fremde Probe geschätzt:
+  dänische Kaiserzeit 82 bis 106 % Nordgermanen, mittelalterliche Polen 80 bis 110 % Slawen.
+  Für die Hallstatt- und La-Tène-Funde gelingt das nicht: Böhmen und Nordfrankreich
+  unterscheiden sich fast so stark voneinander wie von den Nordgermanen; die Quelle ist ihr
+  Mittel.
+- **Einzelpersonen aus rund 30 heutigen Populationen** (Nordgermanen / Mitteleuropa /
+  Slawen): Isländer 65/29/6, Nordwesteuropäer 45/48/8, Engländer 39/58/3, ein Pole 5/14/81,
+  ein Tscheche 16/39/46; Norditaliener und Toskaner 56 bis 64 % Mittelmeerraum.
+- **Bekanntes aus der Forschung**: Goten der Wielbark-Kultur 75 % Nordgermanen,
+  Bajuwaren um 500 eine Mischung aus nördlicher und südlicher Herkunft, Wikinger aus
+  Schweden mit deutlichem östlichem Anteil.
+- **Menschen, für die Quellen fehlen** (Samen, Mari, Kaukasus, Anatolien, Iran, die meisten
+  Sarden und Russen): abgewiesen; bei nordasiatischer Herkunft laut tiefer Abstammung wird
+  das Modell gar nicht erst gerechnet.
 
 ### Tiefe Abstammung
 
@@ -198,3 +261,4 @@ nicht im Repository. Jedes hat eigene Nutzungsbedingungen:
 | yhaplo | Y-Haplogruppe | 23andMe (eigene Lizenz; vor anderer als privater Nutzung prüfen) |
 | ClinVar, GWAS Catalog, PGS Catalog | Datenbanken | NCBI, EBI |
 | Allen Ancient DNA Resource | Abstammungsreferenzen | Harvard Dataverse (CC0) |
+| Natural Earth | Ländergrenzen der Europakarte (liegen vereinfacht in `web/europe.json`) | naturalearthdata.com (gemeinfrei) |

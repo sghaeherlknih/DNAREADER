@@ -286,6 +286,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .chart .you { fill: none; stroke: var(--ink); stroke-width: 2.5; }
 .chart .you-halo { fill: var(--surface); fill-opacity: .75; }
 .chart .you-label { fill: var(--ink); font-weight: 700; font-size: 13px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.map svg { max-width: 640px; margin: 0 auto; border-radius: 12px; }
+.map .sea { fill: var(--surface-2); }
+.map .land { fill: var(--fill-strong); stroke: var(--surface); stroke-width: .8; stroke-linejoin: round; }
+.map .sampled { fill: var(--muted); fill-opacity: .7; }
+.map .reach { fill: var(--accent); fill-opacity: .16; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.map .you { stroke: var(--accent); stroke-width: 3; }
+.map .you-halo { fill-opacity: .9; }
+.map .legend { justify-content: center; }
+.legend i.you-key { background: none; box-shadow: inset 0 0 0 2.5px var(--accent); }
+.legend i.reach-key { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 0 0 0 1px var(--accent); }
+.legend i.sampled-key { background: var(--muted); }
+table.results tr.own td { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .legend { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; font-size: .84rem; color: var(--muted); margin-top: .7rem; }
 .legend i { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; margin-right: .45rem; vertical-align: .02em; }
 

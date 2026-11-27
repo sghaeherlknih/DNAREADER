@@ -23,13 +23,13 @@ Erprobt an vollständig sequenzierten heutigen Einzelpersonen aus rund 40 Popula
 """
 
 import json
-from itertools import combinations
 
 import numpy as np
 
 from .. import store
 from ..refdata import aadr
-from . import ancestry_fine, qpadm
+from . import ancestry_fine, mixture
+from .mixture import model_key  # noqa: F401  (Teil der Schnittstelle dieses Moduls)
 
 BLOCK_BP = 5_000_000    # Jackknife-Blöcke
 MIN_SNPS = 40_000
@@ -49,6 +49,8 @@ WORLD_LIMIT = 0.05
 NOT_COVERED = ("Dieses Erbgut lässt sich nicht als Mischung der vorgeschichtlichen Gruppen "
                "beschreiben. Das Modell gilt für Menschen mit überwiegend europäischer Herkunft; "
                "für Vorfahren aus anderen Weltregionen fehlen ihm die passenden Quellen.")
+RULES = mixture.Rules(min_snps=MIN_SNPS, z_add=Z_ADD, min_extra=MIN_EXTRA, min_z=MIN_Z,
+                      max_chisq=MAX_CHISQ, not_covered=NOT_COVERED, interval=INTERVAL)
 OUTSIDE = ("Die Analyse der Weltregionen zeigt Herkunft aus Afrika südlich der Sahara oder aus "
            "Amerika. Dafür hat dieses Modell keine Quellen; seine Anteile wären irreführend.")
 
@@ -118,103 +120,11 @@ CHECKS = {
 }
 
 
-def model_key(extras: list[str]) -> str:
-    """Kennung eines Modells: die verwendeten Zusatzquellen (leer = nur die drei Quellen)."""
-    return "+".join(extras)
-
-
-def _sums(target: np.ndarray, block: np.ndarray, freq: np.ndarray, meta: dict):
-    """f4-Blocksummen für alle Quellen (erst die drei festen, dann die Zusatzquellen)."""
-    labels = list(meta["groups"])
-    names = meta["sources"] + meta["extra"]
-    left = freq[[labels.index(s) for s in names]]
-    right = freq[[labels.index(s) for s in meta["outgroups"]]]
-    return names, *qpadm.block_sums(target, left, right, block)
-
-
-def _choose(sums: np.ndarray, counts: np.ndarray, n_base: int) -> list[int]:
-    """Die drei festen Quellen; eine Zusatzquelle kommt hinzu, solange die beste einen
-    deutlichen Beitrag leistet."""
-    used, candidates = list(range(n_base)), list(range(n_base, sums.shape[1]))
-    while candidates:
-        trials = []
-        for c in candidates:
-            r = qpadm.estimate(sums[:, used + [c]], counts)
-            trials.append((float(r["weights"][-1] / r["se"][-1]), float(r["weights"][-1]), c))
-        z, share, c = max(trials)
-        if z < Z_ADD or share < MIN_EXTRA:
-            break
-        used.append(c)
-        candidates.remove(c)
-    return sorted(used)
-
-
-def _fit(sums: np.ndarray, counts: np.ndarray, sources: list[int]) -> dict | None:
-    """Schätzt mit den genannten Quellen. Eine Quelle mit negativem Anteil wird gestrichen,
-    solange der Anteil im Rahmen der Unsicherheit liegt (er hat keine Deutung); liegt er
-    deutlich unter null, passt das Modell nicht (None). `dropped`: gestrichene Quellen mit
-    der Obergrenze ihres Anteils."""
-    sources, dropped = list(sources), {}
-    while True:
-        r = qpadm.estimate(sums[:, sources], counts)
-        worst = int(np.argmin(r["weights"]))
-        if r["weights"][worst] >= 0:
-            return r | {"sources": sources, "dropped": dropped}
-        if len(sources) == 1 or r["weights"][worst] / r["se"][worst] < MIN_Z:
-            return None
-        dropped[sources[worst]] = max(0.0, float(r["weights"][worst] + INTERVAL * r["se"][worst]))
-        del sources[worst]
-
-
-def _without_each_outgroup(sums: np.ndarray, counts: np.ndarray, sources: list[int]) -> np.ndarray:
-    """Anteile, wenn je eine Außengruppe fehlt (der Bezugspunkt bleibt): zeigt, wie stark das
-    Ergebnis an der Auswahl der Außengruppen hängt."""
-    m = sums.shape[2]
-    chosen = sums[:, sources]
-    return np.array([qpadm.point(chosen[:, :, [k for k in range(m) if k != j]], counts)
-                     for j in range(m)])
-
-
-def _estimate(names: list[str], sums: np.ndarray, counts: np.ndarray, meta: dict,
-              sources: list[str] | None, check_fit: bool, spread: bool) -> dict:
-    out = {"snps": int(counts.sum())}
-    if counts.sum() < MIN_SNPS:
-        return out | {"fits": False, "reason": f"Nur {int(counts.sum())} gemeinsame SNPs mit den "
-                                               "alten Genomen – zu wenig."}
-    used = _choose(sums, counts, len(meta["sources"])) if sources is None \
-        else sorted(names.index(s) for s in sources)
-    fit = _fit(sums, counts, used)
-    if fit is None or (check_fit and fit["chisq"] > MAX_CHISQ):
-        return out | {"fits": False, "reason": NOT_COVERED}
-    low = fit["weights"] - INTERVAL * fit["se"]
-    high = fit["weights"] + INTERVAL * fit["se"]
-    if spread:
-        variants = _without_each_outgroup(sums, counts, fit["sources"])
-        low, high = np.minimum(low, variants.min(axis=0)), np.maximum(high, variants.max(axis=0))
-    shares, lows, highs = [], [], []
-    for i in used:
-        if i in fit["sources"]:
-            k = fit["sources"].index(i)
-            shares.append(float(fit["weights"][k]))
-            lows.append(float(max(0.0, low[k])))
-            highs.append(float(min(1.0, high[k])))
-        else:   # gestrichene Quelle: Anteil null, Obergrenze aus der Schätzung mit ihr
-            shares.append(0.0), lows.append(0.0), highs.append(fit["dropped"][i])
-    return out | {"fits": True, "sources": [names[i] for i in used], "shares": shares,
-                  "low": lows, "high": highs, "chisq": fit["chisq"], "dof": fit["dof"]}
-
-
 def estimate(target: np.ndarray, block: np.ndarray, freq: np.ndarray, meta: dict,
              sources: list[str] | None = None, check_fit: bool = True, spread: bool = True) -> dict:
-    """Anteile für ein Ziel (Allelfrequenz je SNP der Referenz, NaN = fehlt).
-
-    Ohne `sources` wird das Modell gewählt: die drei festen Quellen, dazu Zusatzquellen mit
-    deutlichem Beitrag. Mit `sources` wird genau dieses Modell gerechnet (für Vergleichswerte).
-    `check_fit` prüft die Güte der Anpassung – sinnvoll nur für Einzelpersonen: Bei ganzen
-    Gruppen sind die Fehler so klein, dass jedes vereinfachte Modell durchfällt. `spread`
-    weitet die Spanne um die Abhängigkeit von der Auswahl der Außengruppen."""
-    names, sums, counts = _sums(target, block, freq, meta)
-    return _estimate(names, sums, counts, meta, sources, check_fit, spread)
+    """Anteile für ein Ziel (Allelfrequenz je SNP der Referenz, NaN = fehlt); Einzelheiten in
+    `mixture.estimate`."""
+    return mixture.estimate(target, block, freq, meta, RULES, sources, check_fit, spread)
 
 
 def _blocks(con, n_snps: int) -> np.ndarray:
@@ -230,15 +140,41 @@ def _blocks(con, n_snps: int) -> np.ndarray:
 
 def _all_models(target: np.ndarray, block: np.ndarray, freq: np.ndarray, meta: dict) -> dict:
     """Anteile eines Ziels in jedem Modell (Kennung -> Anteile der verwendeten Quellen)."""
-    names, sums, counts = _sums(np.where(block >= 0, target, np.nan), block, freq, meta)
-    out = {}
-    for size in range(len(meta["extra"]) + 1):
-        for extras in combinations(meta["extra"], size):
-            r = _estimate(names, sums, counts, meta, meta["sources"] + list(extras),
-                          check_fit=False, spread=False)
-            if r["fits"]:
-                out[model_key(list(extras))] = [round(x, 4) for x in r["shares"]]
-    return out
+    return mixture.all_models(target, block, freq, meta, RULES)
+
+
+def modern_targets(con, freq: np.ndarray, meta: dict):
+    """Heutige Bevölkerungen als Ziele an den SNPs der Referenz: liefert je Bevölkerung
+    (Kennung, Name, Zahl der Personen, nur Array-Daten?, Allelfrequenz). Erst die vollständig
+    sequenzierten aus der Referenz, dann weitere aus dem Human-Origins-Datensatz."""
+    labels = list(meta["groups"])
+    for label, name in COMPARISON.items():
+        if label in labels:
+            yield label, name, len(meta["groups"][label]), False, freq[labels.index(label)]
+    if not (aadr.available() and aadr.snps_available("ho")):
+        return
+    aadr.load_snps(con, "ho")
+    pairs = con.execute(
+        """SELECT h.idx, d.idx, h.a1 = d.a1 FROM ho_snp h
+           JOIN deep_snp d ON d.chrom = h.chrom AND d.pos = h.pos
+           WHERE (h.a1 = d.a1 AND h.a2 = d.a2) OR (h.a1 = d.a2 AND h.a2 = d.a1)"""
+    ).fetchall()
+    ho_idx = np.array([p[0] for p in pairs])
+    deep_idx = np.array([p[1] for p in pairs])
+    same = np.array([p[2] for p in pairs])
+    packed, modern = aadr.load()
+    groups = np.array([p["group"] for p in modern["people"]])
+    for label, name in COMPARISON_ARRAY.items():
+        members = np.nonzero(groups == label)[0]
+        if not len(members):
+            continue
+        counts = aadr.decode(packed[members], ho_idx).astype(np.float32)
+        called = (counts >= 0).sum(axis=0)
+        first = np.divide(np.maximum(counts, 0).sum(axis=0), 2 * called,
+                          out=np.full(len(ho_idx), np.nan), where=called > 0)
+        target = np.full(freq.shape[1], np.nan)
+        target[deep_idx] = np.where(same, first, 1 - first)
+        yield label, name, int(len(members)), True, target
 
 
 def reference(con, log=print) -> dict:
@@ -265,35 +201,8 @@ def reference(con, log=print) -> dict:
         if shares:
             checks.append({"name": CHECKS[label][0], "known": CHECKS[label][1],
                            "n": len(meta["groups"][label]), "shares": shares})
-    populations = []
-    for label, name in COMPARISON.items():
-        if label in labels:
-            populations.append({"name": name, "n": len(meta["groups"][label]), "array": False,
-                                "models": _all_models(freq[labels.index(label)], block, freq, meta)})
-    if aadr.available() and aadr.snps_available("ho"):
-        aadr.load_snps(con, "ho")
-        pairs = con.execute(
-            """SELECT h.idx, d.idx, h.a1 = d.a1 FROM ho_snp h
-               JOIN deep_snp d ON d.chrom = h.chrom AND d.pos = h.pos
-               WHERE (h.a1 = d.a1 AND h.a2 = d.a2) OR (h.a1 = d.a2 AND h.a2 = d.a1)"""
-        ).fetchall()
-        ho_idx = np.array([p[0] for p in pairs])
-        deep_idx = np.array([p[1] for p in pairs])
-        same = np.array([p[2] for p in pairs])
-        packed, modern = aadr.load()
-        groups = np.array([p["group"] for p in modern["people"]])
-        for label, name in COMPARISON_ARRAY.items():
-            members = np.nonzero(groups == label)[0]
-            if not len(members):
-                continue
-            counts = aadr.decode(packed[members], ho_idx).astype(np.float32)
-            called = (counts >= 0).sum(axis=0)
-            first = np.divide(np.maximum(counts, 0).sum(axis=0), 2 * called,
-                              out=np.full(len(ho_idx), np.nan), where=called > 0)
-            target = np.full(freq.shape[1], np.nan)
-            target[deep_idx] = np.where(same, first, 1 - first)
-            populations.append({"name": name, "n": int(len(members)), "array": True,
-                                "models": _all_models(target, block, freq, meta)})
+    populations = [{"name": name, "n": n, "array": array, "models": _all_models(target, block, freq, meta)}
+                   for _, name, n, array, target in modern_targets(con, freq, meta)]
     result = {"key": key, "checks": checks,
               "populations": [p for p in populations if p["models"]]}
     cache.write_text(json.dumps(result), encoding="utf-8")
@@ -327,15 +236,15 @@ def compute(con, log=print) -> dict:
     target[idx] = own / 2.0
     block = np.full(freq.shape[1], -1, dtype=np.int64)
     block[idx] = place // BLOCK_BP
-    names, sums, counts = _sums(target, block, freq, meta)
-    result = _estimate(names, sums, counts, meta, None, check_fit=True, spread=True)
+    names, sums, counts = mixture.sums(target, block, freq, meta)
+    result = mixture.estimate_sums(names, sums, counts, meta, RULES)
     if not result["fits"]:
         return {"available": False, "reason": result["reason"], "snps": result["snps"]}
     log(f"  {result['snps']:,} SNPs".replace(",", "."))
     extras = [s for s in result["sources"] if s in meta["extra"]]
     # zur Einordnung: dieselbe Probe im einfachen Modell mit nur den drei festen Quellen
-    simple = _estimate(names, sums, counts, meta, meta["sources"], check_fit=False, spread=False) \
-        if extras else None
+    simple = mixture.estimate_sums(names, sums, counts, meta, RULES, meta["sources"],
+                                   check_fit=False, spread=False) if extras else None
     return {
         "available": True,
         "snps": result["snps"],

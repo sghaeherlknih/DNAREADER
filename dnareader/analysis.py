@@ -111,6 +111,7 @@ DERIVED = {
     "bloodgroup": "Blutgruppe",
     "ancestry_fine": "Feinere Abstammung",
     "ancestry_deep": "Tiefe Abstammung",
+    "ancestry_historic": "Historische Abstammung",
     "lineage": "Elternlinien und homozygote Abschnitte",
 }
 

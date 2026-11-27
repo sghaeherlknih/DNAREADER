@@ -6,7 +6,13 @@ Stattdessen wird im Raum der Hauptkomponenten gearbeitet:
   - Abstand der eigenen Probe zu den Mittelpunkten der Populationen (nächste Populationen)
   - Mischungsmodell: die eigene Position als gewichtetes Mittel von Populationsmittelpunkten
 Die Unsicherheit stammt aus wiederholtem Ziehen der Referenzpersonen (Bootstrap).
+
+Dazu kommt eine Ortsschätzung: Innerhalb Europas spiegelt die Lage im Hauptkomponentenraum
+die Geografie (Novembre et al. 2008, Nature 456:98). Der Schwerpunkt der eigenen Herkunft
+wird deshalb zwischen den Beprobungsorten der nächsten Bevölkerungen interpoliert.
 """
+
+import json
 
 import numpy as np
 
@@ -27,6 +33,17 @@ MIN_SHARE = 0.1         # und mindestens 10 % Anteil bekommen
 ORIGIN_COMPONENTS = 3
 ORIGIN_NOISE_FACTOR = 1.0
 ORIGIN_MIN_GAIN = 0.2
+# Ortsschätzung. Erprobt mit je einer weggelassenen Bevölkerung (so, wie ein Deutscher dasteht,
+# für den es keine eigene Referenz gibt): mittlerer Fehler rund 300 km, für Bevölkerungen mit
+# Nachbarn auf allen Seiten rund 280 bis 310 km. Eine Regression mit quadratischen Gliedern
+# trifft ähnlich gut, schießt bei Menschen am Rand aber weit über Europa hinaus.
+LOCATION_PCS = 7            # mehr Achsen bringen nichts, weniger kosten rund 100 km
+LOCATION_NEIGHBOURS = 10    # zwischen so vielen nächsten Bevölkerungen wird interpoliert
+LOCATION_PER_POPULATION = 12   # Prüfpersonen je Bevölkerung
+LOCATION_RADIUS_KM = 1000   # die Trefferquote stammt von Prüfpersonen aus diesem Umkreis
+LOCATION_MIN_CHECKS = 25
+COAST_KM = 100              # so weit vor der Küste zählt noch das nächste Land
+EUROPE = ("Nord- und Westeuropa", "Mittel- und Osteuropa", "Nordosteuropa", "Südosteuropa", "Südeuropa")
 
 COUNTRIES = {
     "Albania": "Albanien", "Algeria": "Algerien", "Armenia": "Armenien", "Azerbaijan": "Aserbaidschan",
@@ -192,6 +209,94 @@ def origin_accuracy(coords, names, members, noise, per_region: int = 20, seed: i
         per[names[k]] = float(np.mean(shares))
     return {"own_region": float(np.mean(own_region)), "own_macro": float(np.mean(own_macro)),
             "by_region": per}
+
+
+def distance_km(lat1, lon1, lat2, lon2):
+    """Entfernung auf der Erdkugel (Haversine)."""
+    rad = np.pi / 180
+    h = (np.sin((lat2 - lat1) * rad / 2) ** 2
+         + np.cos(lat1 * rad) * np.cos(lat2 * rad) * np.sin((lon2 - lon1) * rad / 2) ** 2)
+    return 12742 * np.arcsin(np.sqrt(h))
+
+
+def country_at(lat: float, lon: float) -> str | None:
+    """Land an einem Ort, nach den vereinfachten Ländergrenzen der Kartenansicht. Liegt der
+    Ort knapp vor der Küste, zählt das nächste Land; auf offener See gibt es keins."""
+    borders = json.loads((config.WEB_DIR / "europe.json").read_text(encoding="utf-8"))
+    closest, name = COAST_KM, None
+    for country in borders["countries"]:
+        for ring in country["rings"]:
+            inside = False
+            for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+                if (y1 > lat) != (y2 > lat) and lon < x1 + (lat - y1) * (x2 - x1) / (y2 - y1):
+                    inside = not inside
+            if inside:
+                return country["name"]
+            corners = np.array(ring)
+            away = float(distance_km(lat, lon, corners[:, 1], corners[:, 0]).min())
+            if away < closest:
+                closest, name = away, country["name"]
+    return name
+
+
+def locate(target: np.ndarray, centroids: np.ndarray, places: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Ort (Breite, Länge) einer Position auf der genetischen Karte: Sie wird als Mischung der
+    nächsten Bevölkerungen beschrieben und der Ort mit denselben Gewichten gemittelt. Gibt
+    dazu die Gewichte je Bevölkerung zurück."""
+    near = np.argsort(np.linalg.norm(centroids - target, axis=1))[:LOCATION_NEIGHBOURS]
+    weights = np.zeros(len(centroids))
+    weights[near] = simplex_mixture(target, centroids[near], iterations=300)
+    return weights @ places, weights
+
+
+def location_estimate(coords: np.ndarray, user: np.ndarray, people: list[dict], seed: int = 3) -> dict | None:
+    """Schwerpunkt der Herkunft in Europa. None, wenn die Probe nicht zwischen europäischen
+    Bevölkerungen liegt.
+
+    Die Trefferquote wird an den Referenzpersonen gemessen: Jede Bevölkerung wird einmal
+    ganz herausgenommen und ihre Personen wie fremde Proben verortet."""
+    coords, user = coords[:, :LOCATION_PCS], user[:LOCATION_PCS]
+    groups = np.array([p["group"] for p in people])
+    everyone = sorted(set(groups))
+    all_centroids = np.array([coords[groups == g].mean(axis=0) for g in everyone])
+
+    def describe(g: str) -> tuple[bool, bool]:
+        """(europäisch?, mit Ort?) – die Nordwesteuropäer aus Utah sind europäisch, haben
+        aber keinen Ort in Europa."""
+        person = people[int(np.nonzero(groups == g)[0][0])]
+        cluster = cluster_of(person)
+        inside = cluster is not None and MACRO[cluster] in EUROPE
+        return inside, (inside and person["country"] != "USA"
+                        and person.get("lat") is not None and person.get("lon") is not None)
+
+    kinds = {g: describe(g) for g in everyone}
+    names = [g for g in everyone if kinds[g][1]]
+    nearest = [everyone[i] for i in np.argsort(np.linalg.norm(all_centroids - user, axis=1))[:3]]
+    if len(names) <= LOCATION_NEIGHBOURS or not all(kinds[g][0] for g in nearest):
+        return None
+    members = [np.nonzero(groups == g)[0] for g in names]
+    centroids = np.array([coords[m].mean(axis=0) for m in members])
+    places = np.array([[np.mean([people[i]["lat"] for i in m]), np.mean([people[i]["lon"] for i in m])]
+                       for m in members])
+    (lat, lon), _ = locate(user, centroids, places)
+
+    rng = np.random.default_rng(seed)
+    checks = []   # (wahre Breite, wahre Länge, Fehler in km)
+    for k, m in enumerate(members):
+        rest = np.arange(len(names)) != k
+        for i in rng.choice(m, min(LOCATION_PER_POPULATION, len(m)), replace=False):
+            guess, _ = locate(coords[i], centroids[rest], places[rest])
+            truth = (people[i]["lat"], people[i]["lon"])
+            checks.append((*truth, float(distance_km(*truth, *guess))))
+    checks = np.array(checks)
+    local = checks[distance_km(checks[:, 0], checks[:, 1], lat, lon) <= LOCATION_RADIUS_KM, 2]
+    error = float(np.median(local if len(local) >= LOCATION_MIN_CHECKS else checks[:, 2]))
+    return {
+        "lat": float(lat), "lon": float(lon), "country": country_at(float(lat), float(lon)),
+        "error_km": error, "checked": int(len(local) if len(local) >= LOCATION_MIN_CHECKS else len(checks)),
+        "populations": [{"group": g, "lat": round(float(la), 2), "lon": round(float(lo), 2)}
+                        for g, (la, lo) in zip(names, places)],
+    }
 
 
 def region_of(country: str) -> str:
@@ -369,6 +474,7 @@ def compute(con, exclude_samples=(), log=print) -> dict:
         "reference_samples": len(people),
         "populations": len(result["names"]),
         "origin": origin,
+        "location": location_estimate(ref, user, people),
         "nearest": [describe(i) | {"distance": float(result["distances"][i])} for i in order[:10]],
         "mixture": [
             describe(i) | {"share": float(result["mixture"][i]), "low": float(result["low"][i]),

@@ -2,7 +2,7 @@
 # Kann jederzeit erneut gestartet werden, auch nach "git pull": Vorhandenes bleibt erhalten,
 # Fehlendes wird nachgeholt.
 #
-# Lädt ausschließlich öffentliche Referenzdaten herunter (zusammen rund 5 GB Download,
+# Lädt ausschließlich öffentliche Referenzdaten herunter (zusammen rund 5,5 GB Download,
 # danach rund 9 GB auf der Platte). Eigene DNA-Daten verlassen den Rechner nie.
 #
 # Aufruf im Projektordner:   .\einrichten.cmd
